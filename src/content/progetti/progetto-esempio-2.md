@@ -10,6 +10,9 @@ autori:
 - Franco Neri
 identita:
   preset: catalogo
+  accento: "#0040ff"
+  font_testo: Space Grotesk
+  font_titoli: Space Grotesk
 blocchi:
 - tipo: riga
   colonne:
@@ -27,4 +30,5 @@ blocchi:
   - larghezza: 6
     elementi:
     - tipo: immagine
+anteprima: /media/progetto-esempio-2/anteprima/screenshot-2025-12-18-at-15-32-24.webp
 ---
