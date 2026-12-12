@@ -38,33 +38,28 @@ export async function testa(env) {
   return d.repository.ref.target.oid;
 }
 
-// tutti i contenuti (testo delle pagine) e l'elenco dei file caricati, in una sola richiesta
-const T = `entries{name object{...on Blob{text isTruncated}}}`;
-export async function leggiBase(env) {
+// tutti i contenuti (testo delle pagine) e l'elenco dei file caricati.
+// Prima l'elenco dei file (leggero), poi i testi a gruppi: GitHub rifiuta (502) le richieste troppo pesanti.
+// cache: testi già letti, per identificativo del file su GitHub (un file non cambiato non si rilegge)
+export async function leggiBase(env, cache = { get: () => null, set: () => {} }) {
   const { o, n } = parti(env);
+  const E = `entries{name oid}`;
   const q = `query($o:String!,$n:String!,$r:String!){repository(owner:$o,name:$n){ref(qualifiedName:$r){target{...on Commit{oid
-    p:file(path:"src/content/progetti"){object{...on Tree{${T}}}}
-    f:file(path:"src/content/fasi"){object{...on Tree{${T}}}}
-    c:file(path:"src/content/catalogo"){object{...on Tree{${T}}}}
+    p:file(path:"src/content/progetti"){object{...on Tree{${E}}}}
+    f:file(path:"src/content/fasi"){object{...on Tree{${E}}}}
+    c:file(path:"src/content/catalogo"){object{...on Tree{${E}}}}
     m:file(path:"public/media"){object{...on Tree{entries{name object{...on Tree{entries{name type object{...on Tree{entries{name}}}}}}}}}}
   }}}}}`;
   const d = await gql(env, q, { o, n, r: `refs/heads/${RAMO(env)}` });
   const c = d.repository.ref.target;
-  const file = {};
-  const daRecuperare = [];
+  const voci = []; // { percorso, oid }
   for (const [chiave, col] of [['p', 'progetti'], ['f', 'fasi'], ['c', 'catalogo']]) {
-    for (const e of c[chiave]?.object?.entries ?? []) {
-      if (!e.name.endsWith('.md')) continue;
-      const percorso = `src/content/${col}/${e.name}`;
-      if (e.object?.isTruncated || e.object?.text == null) daRecuperare.push(percorso);
-      else file[percorso] = e.object.text;
-    }
+    for (const e of c[chiave]?.object?.entries ?? []) if (e.name.endsWith('.md')) voci.push({ percorso: `src/content/${col}/${e.name}`, oid: e.oid });
   }
-  // pagine molto lunghe: GraphQL le taglia, le leggiamo una per una
-  for (const percorso of daRecuperare) {
-    const r = await chiama(env, `/repos/${env.GITHUB_REPO}/contents/${percorso}?ref=${c.oid}`, { accetta: 'application/vnd.github.raw' });
-    if (r.ok) file[percorso] = await r.text();
-  }
+  const file = {};
+  const mancanti = [];
+  for (const v of voci) { const t = cache.get(v.oid); if (t != null) file[v.percorso] = t; else mancanti.push(v); }
+  await leggiTesti(env, o, n, mancanti, file, cache);
   const media = [];
   // /media/<progetto>/<file> (importati dal vecchio sito) e /media/<progetto>/<cartella>/<file> (caricati dall'editor)
   for (const p of c.m?.object?.entries ?? []) for (const x of p.object?.entries ?? []) {
@@ -72,6 +67,32 @@ export async function leggiBase(env) {
     else for (const f of x.object?.entries ?? []) media.push(`/media/${p.name}/${x.name}/${f.name}`);
   }
   return { oid: c.oid, file, media };
+}
+
+// testi a gruppi di 20; se GitHub non ce la fa, gruppi più piccoli
+async function leggiTesti(env, o, n, voci, file, cache, gruppo = 20) {
+  for (let i = 0; i < voci.length; i += gruppo) {
+    const parte = voci.slice(i, i + gruppo);
+    const q = `query($o:String!,$n:String!){repository(owner:$o,name:$n){${parte.map((v, j) => `b${j}:object(oid:"${v.oid}"){...on Blob{text isTruncated}}`).join(' ')}}}`;
+    let d;
+    try { d = await gql(env, q, { o, n }); }
+    catch (e) {
+      if (parte.length > 1 && /50[234]|timeout|timed out/i.test(e.message)) { await leggiTesti(env, o, n, parte, file, cache, Math.ceil(parte.length / 2)); continue; }
+      throw e;
+    }
+    for (const [j, v] of parte.entries()) {
+      const b = d.repository[`b${j}`];
+      let testo = b?.text;
+      if (testo == null || b.isTruncated) {
+        // pagina molto lunga: la leggiamo da sola
+        const r = await chiama(env, `/repos/${env.GITHUB_REPO}/git/blobs/${v.oid}`, { accetta: 'application/vnd.github.raw' });
+        if (!r.ok) throw new Error(`GitHub ${r.status} leggendo ${v.percorso}`);
+        testo = await r.text();
+      }
+      file[v.percorso] = testo;
+      cache.set(v.oid, testo);
+    }
+  }
 }
 
 // un commit con tutte le modifiche in attesa (testo e file caricati, già in base64)

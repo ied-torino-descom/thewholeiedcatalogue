@@ -27,6 +27,7 @@ export class Catalogo extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS modifiche (percorso TEXT PRIMARY KEY, tipo TEXT, testo TEXT, peso INTEGER, quando INTEGER, ruolo TEXT, versione INTEGER, inviata INTEGER DEFAULT 0)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS pezzi (percorso TEXT, n INTEGER, dati TEXT, PRIMARY KEY (percorso, n))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS testi (oid TEXT PRIMARY KEY, testo TEXT)`); // pagine già lette da GitHub
     this.base = null;          // contenuti come sono su GitHub (in memoria)
     this.baseJSON = '';
     this.controllato = 0;
@@ -52,7 +53,13 @@ export class Catalogo extends DurableObject {
 
   // ---------------------------------------------------------------- contenuti
   async caricaBase() {
-    const b = await gh.leggiBase(this.env);
+    const usati = new Set();
+    const b = await gh.leggiBase(this.env, {
+      get: (oid) => { const t = this.sql.exec('SELECT testo FROM testi WHERE oid = ?', oid).toArray()[0]?.testo ?? null; if (t != null) usati.add(oid); return t; },
+      set: (oid, testo) => { usati.add(oid); this.sql.exec('INSERT OR REPLACE INTO testi (oid, testo) VALUES (?, ?)', oid, testo); },
+    });
+    // teniamo solo i testi ancora in uso
+    if (usati.size) { const tutti = this.sql.exec('SELECT oid FROM testi').toArray(); for (const r of tutti) if (!usati.has(r.oid)) this.sql.exec('DELETE FROM testi WHERE oid = ?', r.oid); }
     this.base = { oid: b.oid, file: b.file, media: new Set(b.media) };
     this.baseJSON = JSON.stringify(b);
     this.testa = b.oid;
