@@ -12,7 +12,7 @@ import * as gh from './github.mjs';
 const ATTESA = 2 * 60 * 1000;       // ogni quanto mandiamo le modifiche a GitHub
 const CONTROLLO = 20 * 1000;        // ogni quanto guardiamo se su GitHub è cambiato qualcosa (es. modifiche dal Mac)
 const PEZZO = 2 * 1024 * 1024;      // i file grandi stanno in pezzi da 2 MB
-const LOTTO = 24 * 1024 * 1024;     // massimo per un singolo commit
+const LOTTO = 6 * 1024 * 1024;      // massimo per un singolo commit (GitHub non gradisce commit enormi)
 
 const TIPI = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.avif': 'image/avif', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' };
 
@@ -90,7 +90,12 @@ export class Catalogo extends DurableObject {
 
   // contenuti per l'editor: base di GitHub + modifiche in attesa (senza i dati dei file caricati)
   async archivio() {
-    await this.baseAggiornata();
+    try { await this.baseAggiornata(); }
+    catch (e) {
+      // GitHub lento o fermo: se abbiamo già i contenuti, l'editor continua a lavorare con quelli
+      if (!this.base) throw e;
+      console.log('controllo GitHub non riuscito, uso i contenuti che ho', e.message);
+    }
     const modifiche = this.sql.exec('SELECT percorso, tipo, testo, quando FROM modifiche ORDER BY quando').toArray()
       .map((r) => ({ percorso: r.percorso, tipo: r.tipo, testo: r.tipo === 'testo' ? r.testo : undefined, quando: r.quando }));
     return new Response(`{"base":${this.baseJSON},"modifiche":${JSON.stringify(modifiche)}}`, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -134,7 +139,8 @@ export class Catalogo extends DurableObject {
     const { est, cartella, base } = controllaCaricamento({ progetto: q.p, nome: q.nome ?? 'file', uso: q.uso ?? '', peso });
     if (b64.length > Math.ceil(MAX_FILE / 3) * 4 + 8) throw new Error('Il file è troppo grande');
     if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64.slice(-64)) || !b64.length) throw new Error('File non valido');
-    await this.baseAggiornata();
+    // per scegliere un nome libero bastano i contenuti che abbiamo già: niente richieste a GitHub
+    if (!this.base) await this.caricaBase();
     let nome = `${base}${est}`, i = 2;
     const occupato = (n) => this.esisteSuGithub(`public/media/${q.p}/${cartella}/${n}`) || this.sql.exec('SELECT 1 FROM modifiche WHERE percorso = ?', `public/media/${q.p}/${cartella}/${n}`).toArray().length > 0;
     while (occupato(nome)) nome = `${base}-${i++}${est}`;

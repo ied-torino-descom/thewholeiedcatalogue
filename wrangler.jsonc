@@ -14,6 +14,8 @@
     "bindings": [{ "name": "CATALOGO", "class_name": "Catalogo" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Catalogo"] }],
+  // registro degli errori, visibile su Cloudflare (Worker → Observability)
+  "observability": { "enabled": true },
   "vars": {
     "GITHUB_REPO": "ied-torino-descom/thewholeiedcatalogue",
     "GITHUB_BRANCH": "main",
