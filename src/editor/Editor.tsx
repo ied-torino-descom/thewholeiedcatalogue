@@ -17,6 +17,7 @@ import { paginaInPuck, puckInPagina } from './conversione';
 import { contesto } from './campi';
 import { t, lingua } from './lingua';
 import { SceltaLingua, Uscita } from './Barra';
+import { StatoPubblicazione } from './Pubblicazione';
 
 const usePuck = createUsePuck();
 
@@ -107,7 +108,7 @@ let caricato = false;
 const segnaModifica = () => { if (caricato) statoStore.imposta('modificato'); };
 const iscriviti = (f: () => void) => { statoStore.ascolta.add(f); return () => statoStore.ascolta.delete(f); };
 const useStato = () => useSyncExternalStore(iscriviti, () => statoStore.v);
-const ETICHETTE: Record<Stato, string> = { modificato: t('Modifiche non salvate'), salvataggio: t('Salvataggio…'), salvato: ONLINE ? t('Salvato · sul sito tra pochi minuti') : t('Salvato'), errore: t('Errore nel salvataggio'), '': '' };
+const ETICHETTE: Record<Stato, string> = { modificato: t('Modifiche non salvate'), salvataggio: t('Salvataggio…'), salvato: t('Salvato'), errore: t('Errore nel salvataggio'), '': '' };
 const EtichettaStato = () => { const s = useStato(); return <span className={`editor-stato editor-stato--${s}`} role="status">{ETICHETTE[s]}</span>; };
 
 type Risposta = { dati: any; progetto: string; titoloProgetto: string; autori: string[]; identita: any };
@@ -141,6 +142,7 @@ function Pagina({ col, id }: { col: 'progetti' | 'fasi' | 'catalogo'; id: string
     headerActions: () => (
       <>
         <EtichettaStato />
+        <StatoPubblicazione />
         <a className="bottone" href={indietro.href}>← {indietro.testo}</a>
         {col !== 'catalogo' && <button type="button" className="bottone" onClick={() => {
           const titolo = window.prompt(t('Titolo della nuova pagina di questo progetto:'));

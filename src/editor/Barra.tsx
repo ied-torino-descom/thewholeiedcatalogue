@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { t, lingua, cambiaLingua } from './lingua';
 import { ONLINE, chiEntra, type Io } from './api';
+import { StatoPubblicazione } from './Pubblicazione';
 
 // online: chi è entrato e il pulsante per uscire
 export function Uscita() {
@@ -29,7 +30,7 @@ export function Barra({ indietro, titolo, sotto, azioni }: { indietro?: { href: 
         {indietro && <a className="barra__indietro" href={indietro.href}>← {indietro.testo}</a>}
       </div>
       <div className="barra__titolo"><strong>{titolo}</strong>{sotto && <span>{sotto}</span>}</div>
-      <div className="barra__azioni">{azioni}<SceltaLingua /><Uscita /></div>
+      <div className="barra__azioni"><StatoPubblicazione />{azioni}<SceltaLingua /><Uscita /></div>
     </header>
   );
 }

@@ -191,3 +191,20 @@
 .cms .pubblica--errore::before { background: var(--cms-rosso); }
 @keyframes pubblica-pulsa { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .cms .pubblica--corso::before { animation: none; } }
+
+/* pagina progetto: tutto a tutta larghezza, uno sotto l'altro */
+.cms .colonna-unica { display: grid; gap: 20px; }
+/* campi a sinistra, anteprima a destra; l'ultima riga (1fr) assorbe l'altezza dell'anteprima così i campi restano vicini */
+.cms .campi--impostazioni { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: repeat(5, auto) 1fr; column-gap: 40px; align-items: start; }
+.cms .campi--impostazioni > .anteprima { grid-column: 2; grid-row: 1 / 7; }
+.cms .campi--impostazioni > button[type="submit"] { justify-self: start; }
+@media (max-width: 900px) { .cms .campi--impostazioni { grid-template-columns: 1fr; grid-template-rows: none; } .cms .campi--impostazioni > .anteprima { grid-column: auto; grid-row: auto; max-width: 360px; } }
+
+/* indicatore della pubblicazione (online) */
+.cms .pubblicazione { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; white-space: nowrap; padding: 5px 10px; border-radius: 999px; }
+.cms .pubblicazione--corso { color: #7a5200; background: #fff4d6; cursor: help; }
+.cms .pubblicazione--fatto { color: #1a6b31; background: #e6f4ea; }
+.cms .pubblicazione--errore { color: #a1040d; background: #fde8e9; white-space: normal; }
+.cms .pubblicazione__giro { width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: pubblicazione-giro .8s linear infinite; flex: none; }
+@keyframes pubblicazione-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cms .pubblicazione__giro { animation-duration: 2.4s; } }

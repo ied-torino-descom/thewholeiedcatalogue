@@ -130,7 +130,7 @@ export class Catalogo extends DurableObject {
       } else this.registra(percorso, 'testo', testo, testo.length, ruolo);
     }
     await this.programma();
-    return { ok: true };
+    return { ok: true, biglietto: Date.now() };
   }
 
   // file caricato: arriva già in base64 dal browser (che ha anche rimpicciolito le immagini)
@@ -150,7 +150,7 @@ export class Catalogo extends DurableObject {
     for (let n = 0, j = 0; j < b64.length; n++, j += PEZZO) this.sql.exec('INSERT INTO pezzi (percorso, n, dati) VALUES (?, ?, ?)', percorso, n, b64.slice(j, j + PEZZO));
     this.registra(percorso, 'file', null, peso, ruolo);
     await this.programma();
-    return { percorso: `/media/${q.p}/${cartella}/${nome}`, peso };
+    return { percorso: `/media/${q.p}/${cartella}/${nome}`, peso, biglietto: Date.now() };
   }
 
   b64Di(percorso) {
@@ -184,7 +184,7 @@ export class Catalogo extends DurableObject {
   }
 
   async inviaOra({ saltaCostruzione = false } = {}) {
-    let righe = this.sql.exec('SELECT percorso, tipo, testo, peso, ruolo, versione FROM modifiche WHERE inviata = 0 ORDER BY quando').toArray();
+    let righe = this.sql.exec('SELECT percorso, tipo, testo, peso, ruolo, versione, quando FROM modifiche WHERE inviata = 0 ORDER BY quando').toArray();
     let commit = null;
     while (righe.length) {
       // un lotto alla volta, per non mandare commit troppo grandi
@@ -200,7 +200,8 @@ export class Catalogo extends DurableObject {
       const pagine = lotto.filter((r) => r.percorso.endsWith('.md')).length, file = lotto.length - pagine;
       const docenti = lotto.some((r) => r.ruolo !== 'studente'), studenti = lotto.some((r) => r.ruolo === 'studente');
       const titolo = `Catalogo: ${[pagine && `${pagine} ${pagine === 1 ? 'pagina' : 'pagine'}`, file && `${file} file`].filter(Boolean).join(', ')} (${[studenti && 'studenti', docenti && 'docenti'].filter(Boolean).join(' e ')})${saltaCostruzione || righe.length ? ' [skip ci]' : ''}`;
-      if (aggiunte.length || eliminate.length) {
+      const daInviare = aggiunte.length || eliminate.length;
+      if (daInviare) {
         if (!this.testa) this.testa = await gh.testa(this.env);
         try {
           commit = await gh.commit(this.env, { expected: this.testa, aggiunte, eliminate, titolo });
@@ -215,6 +216,10 @@ export class Catalogo extends DurableObject {
       }
       // segniamo come inviate solo le righe non cambiate nel frattempo
       for (const r of lotto) this.sql.exec('UPDATE modifiche SET inviata = 1 WHERE percorso = ? AND versione = ?', r.percorso, r.versione);
+      // per l'indicatore "Pubblicazione in corso": fino a quale salvataggio è arrivato su GitHub, e quando
+      const invii = JSON.parse(this.kv('invii') ?? '[]');
+      invii.push({ ora: daInviare ? Date.now() : 0, fino: Math.max(...lotto.map((r) => r.quando)) }); // ora 0: niente da pubblicare
+      this.kv('invii', JSON.stringify(invii.slice(-100)));
     }
     this.kv('ultimo_invio', String(Date.now()));
     const restano = this.sql.exec('SELECT COUNT(*) AS n FROM modifiche WHERE inviata = 0').one().n;
@@ -228,11 +233,36 @@ export class Catalogo extends DurableObject {
     return percorso in (this.base?.file ?? {}) || !this.base;
   }
 
+  // stato della costruzione del sito su GitHub: lo chiediamo al massimo ogni 10 secondi, anche se lo chiedono in tanti
+  async costruzione() {
+    if (this.ultimaCostruzione && Date.now() - this.ultimaCostruzione.letta < 10000) return this.ultimaCostruzione.dati;
+    let dati = this.ultimaCostruzione?.dati ?? null;
+    try { dati = await gh.statoPubblicazione(this.env); } catch { /* GitHub non risponde: teniamo l'ultimo stato */ }
+    this.ultimaCostruzione = { letta: Date.now(), dati };
+    return dati;
+  }
+
+  // le mie modifiche (salvate fino al momento "da") sono sul sito?
+  //   attesa: ancora nella sala d'attesa · corso: su GitHub, sito in costruzione · fatto: sul sito · errore
+  async pubblicato(da) {
+    if (!da) return { stato: 'fatto' };
+    const ferme = this.sql.exec('SELECT COUNT(*) AS n FROM modifiche WHERE inviata = 0 AND quando <= ?', da).one().n;
+    if (ferme) return { stato: 'attesa', prossimoInvio: await this.ctx.storage.getAlarm() };
+    const invio = JSON.parse(this.kv('invii') ?? '[]').find((x) => x.fino >= da)?.ora ?? Number(this.kv('ultimo_invio') ?? 0);
+    if (!invio) return { stato: 'fatto' };
+    const c = await this.costruzione();
+    // la costruzione giusta è una partita dopo l'invio (qualche secondo di margine)
+    if (!c || Date.parse(c.creata) < invio - 3000) return { stato: 'corso' };
+    if (c.stato !== 'completed') return { stato: 'corso' };
+    if (c.esito === 'success') return { stato: 'fatto', quando: c.aggiornata };
+    if (c.esito === 'cancelled') return { stato: 'corso' }; // ne è partita (o ne partirà) una più recente
+    return { stato: 'errore' };
+  }
+
   async stato() {
     const inAttesa = this.sql.exec('SELECT COUNT(*) AS n FROM modifiche WHERE inviata = 0').one().n;
     const prossimo = await this.ctx.storage.getAlarm();
-    let pubblicazione = null;
-    try { pubblicazione = await gh.statoPubblicazione(this.env); } catch { /* GitHub non risponde: pazienza */ }
+    const pubblicazione = await this.costruzione();
     return { inAttesa, prossimoInvio: inAttesa ? prossimo : null, ultimoInvio: Number(this.kv('ultimo_invio') ?? 0) || null, pubblicazione, testa: this.testa };
   }
 
@@ -264,10 +294,12 @@ export class Catalogo extends DurableObject {
         case 'scrivi': return json(await this.scrivi(ruolo, await corpo()));
         case 'carica': return json(await this.carica(ruolo, q, await req.text()));
         case 'stato': if (!docente) return errore('Solo per docenti', 403); return json(await this.stato());
+        case 'pubblicato': return json(await this.pubblicato(Number(q.da ?? 0)));
         case 'pubblica': {
           if (ruolo !== 'admin') return errore('Solo per admin', 403);
           await this.invia({ saltaCostruzione: true });
           await gh.avviaPubblicazione(this.env);
+          this.ultimaCostruzione = null;
           return json({ ok: true, avviata: Date.now() });
         }
       }

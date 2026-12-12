@@ -168,7 +168,7 @@ export async function statoPubblicazione(env) {
   const x = j.workflow_runs?.[0];
   if (!x) return null;
   // stato: queued / in_progress / completed (+ esito: success / failure / cancelled)
-  return { stato: x.status, esito: x.conclusion, iniziata: x.run_started_at ?? x.created_at, aggiornata: x.updated_at, commit: x.head_sha, indirizzo: x.html_url };
+  return { stato: x.status, esito: x.conclusion, creata: x.created_at, iniziata: x.run_started_at ?? x.created_at, aggiornata: x.updated_at, commit: x.head_sha, indirizzo: x.html_url };
 }
 
 // file caricato ma non ancora sul sito: lo leggiamo dal repository (pubblico)

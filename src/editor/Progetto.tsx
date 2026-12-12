@@ -132,7 +132,7 @@ export default function Progetto({ id }: { id: string }) {
         indietro={{ href: '/editor/', testo: t('Progetti') }}
         azioni={<><span className="stato" role="status">{stato}</span><a className="bottone" href={`/progetti/${id}/`} target="_blank" rel="noopener">{t('Vedi sul sito')} ↗</a></>} />
       <Schermata>
-        <div className="due-colonne">
+        <div className="colonna-unica">
           <section className="riquadro">
             <h2>{t('Pagine del progetto')}</h2>
             <p className="tenue">{t('Trascina una pagina per cambiarne l\'ordine. Lasciala al centro di un\'altra per farla diventare una sua sottopagina.')}</p>
@@ -144,9 +144,9 @@ export default function Progetto({ id }: { id: string }) {
               invia={(v) => creaPagina({ tipo: 'fase', progetto: id, titolo: v.titolo })} />
           </section>
 
-          <aside className="riquadro">
+          <section className="riquadro">
             <h2>{t('Impostazioni')}</h2>
-            <form className="campi" onSubmit={async (e) => {
+            <form className="campi campi--impostazioni" onSubmit={async (e) => {
               e.preventDefault();
               try { await chiedi('impostazioni', { progetto: id, ...imp }); await chiedi('visibilita', { c: 'progetti', id, nascosta: imp.nascosta }); setDati({ ...dati, progetto: { ...dati.progetto, titolo: imp.titolo, anno: imp.anno } }); setStato(t('Impostazioni salvate')); }
               catch (x: any) { alert(x.message); }
@@ -186,7 +186,7 @@ export default function Progetto({ id }: { id: string }) {
               if (nome.trim() !== dati.progetto.titolo.trim()) { alert(t('Il nome non corrisponde: progetto non eliminato.')); return; }
               try { await chiedi('elimina', { c: 'progetti', id }); vai(''); } catch (e: any) { alert(e.message); }
             }}>{t('Elimina il progetto')}</button>
-          </aside>
+          </section>
         </div>
         <div id="stile"><Stile progetto={id} iniziale={dati.identita} /></div>
       </Schermata>

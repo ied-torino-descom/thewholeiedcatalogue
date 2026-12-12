@@ -11,6 +11,16 @@ type Modifica = { percorso: string; tipo: 'testo' | 'file' | 'via'; testo?: stri
 
 class ErroreAccesso extends Error { accedi = ''; }
 
+// "biglietto" di ogni salvataggio: serve all'indicatore "Pubblicazione in corso" (Pubblicazione.tsx)
+export const CHIAVE_BIGLIETTO = 'cms-biglietto';
+export const EVENTO_SALVATO = 'cms-salvato';
+export const leggiBiglietto = () => { try { return Number(localStorage.getItem(CHIAVE_BIGLIETTO) ?? 0); } catch { return 0; } };
+function nuovoBiglietto(b?: number) {
+  if (!b) return;
+  try { localStorage.setItem(CHIAVE_BIGLIETTO, String(Math.max(b, leggiBiglietto()))); } catch { /* niente */ }
+  window.dispatchEvent(new Event(EVENTO_SALVATO));
+}
+
 async function server<T = any>(nome: string, init: RequestInit = {}, query = ''): Promise<T> {
   const r = await fetch(`/api/editor/${nome}.json${query}`, { credentials: 'same-origin', ...init });
   let j: any = null;
@@ -53,7 +63,8 @@ async function esegui<T>(fn: (op: any) => Promise<T>): Promise<T> {
   };
   const risultato = await fn(creaOperazioni(archivio));
   if (scritture.size) {
-    await invia('scrivi', { modifiche: Object.fromEntries(scritture) });
+    const r = await invia('scrivi', { modifiche: Object.fromEntries(scritture) });
+    nuovoBiglietto(r?.biglietto);
     for (const [p, t] of scritture) { if (t === null) file.delete(p); else file.set(p, t); }
   }
   return risultato;
@@ -63,7 +74,7 @@ async function esegui<T>(fn: (op: any) => Promise<T>): Promise<T> {
 export async function chiediOnline(nome: string, dati: any, query: string): Promise<any> {
   const q = Object.fromEntries(new URLSearchParams(query));
   switch (nome) {
-    case 'io': case 'accessi': case 'stato': return server(nome);
+    case 'io': case 'accessi': case 'stato': case 'pubblicato': return server(nome, {}, query);
     case 'accessi-aggiungi': case 'accessi-modifica': case 'accessi-rimuovi': case 'pubblica': return invia(nome, dati ?? {});
     case 'catalogo': return esegui((op) => op.catalogo());
     case 'progetto': return esegui((op) => op.progetto(q.id));
@@ -131,7 +142,8 @@ export async function caricaOnline(file: File, progetto: string, uso: string): P
   if (dati.size > 20 * 1024 * 1024) throw new Error(`Il file pesa ${(dati.size / 1048576).toFixed(1)} MB: il massimo è 20 MB`);
   const b64 = await inBase64(dati);
   const q = `?p=${encodeURIComponent(progetto)}&nome=${encodeURIComponent(nome)}&uso=${encodeURIComponent(uso)}&peso=${dati.size}`;
-  const r = await server<{ percorso: string; peso: number }>('carica', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: b64 }, q);
+  const r = await server<{ percorso: string; peso: number; biglietto?: number }>('carica', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: b64 }, q);
   (await contenuti()).media.unshift({ percorso: r.percorso, data: Date.now() });
+  nuovoBiglietto(r.biglietto);
   return r;
 }
