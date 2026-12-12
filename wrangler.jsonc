@@ -1,0 +1,10 @@
+// Pubblicazione su Cloudflare (Workers, solo file statici): il sito è la cartella dist
+// creata da `npm run build`. Cloudflare la ricostruisce a ogni modifica su GitHub.
+{
+  "name": "thewholeiedcatalogue",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

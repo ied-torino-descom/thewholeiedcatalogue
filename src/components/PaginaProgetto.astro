@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Blocchi from './Blocchi.astro';
+import ProvaIdentita from './ProvaIdentita.astro';
+import { getEntry } from 'astro:content';
+import { href, sequenzaProgetto, type Nodo } from '../lib/site';
+import { cssIdentita } from '../lib/identita';
+
+interface Props { tipo: 'progetto' | 'fase'; id: string; progetto: string; dati: any }
+const { tipo, id, progetto, dati } = Astro.props;
+const prog = await getEntry('progetti', progetto);
+const identita = prog?.data.identita;
+const css = cssIdentita(identita, href);
+
+const seq = await sequenzaProgetto(progetto);
+const pos = seq.findIndex((n) => n.tipo === tipo && n.id === id);
+const prima = pos > 0 ? seq[pos - 1] : null;
+const dopo = pos >= 0 && pos < seq.length - 1 ? seq[pos + 1] : null;
+const fasi = seq.slice(1).filter((n) => n.tipo === 'fase');
+const demo = import.meta.env.PUBLIC_DEMO === '1';
+const titoloProgetto = prog?.data.titolo ?? '';
+---
+<Base titolo={dati.titolo} tipo={tipo} id={id} identitaCss={css}>
+  <div class="progetto" data-progetto={progetto}>
+    {dati.intestazione === 'nessuna' ? <h1 class="solo-lettori">{dati.titolo_esteso ?? dati.titolo}</h1> : (
+    <header class:list={['eroe', { 'eroe--immagine': dati.copertina }]} style={dati.copertina ? `background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("${href(dati.copertina)}")` : ''}>
+      <div class="eroe__testo">
+        {tipo === 'fase' && <a class="eroe__progetto" href={href(`/progetti/${progetto}/`)}>{titoloProgetto}</a>}
+        <h1>{dati.titolo_esteso ?? dati.titolo}</h1>
+        {dati.sottotitolo && <p class="eroe__sotto">{dati.sottotitolo}</p>}
+        {tipo === 'progetto' && prog?.data.autori && <p class="eroe__autori">{prog.data.autori.join(' · ')}</p>}
+      </div>
+    </header>
+    )}
+
+    <Blocchi blocchi={dati.blocchi} />
+
+    {tipo === 'progetto' && fasi.length > 0 && (
+      <nav class="esplora" aria-label="Fasi del progetto">
+        <h2>Esplora il progetto</h2>
+        <ol>
+          {fasi.filter((f) => !f.titolo.includes('Playground')).map((f) => (
+            <li><a href={href(f.url!)}>{f.titolo.replace(/^\d+\.\s*/, '')}</a></li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <nav class="precsucc" aria-label="Pagina precedente e successiva">
+      {prima ? <a class="prec" href={href(prima.url!)}><span>← Precedente</span>{prima.titolo}</a> : <span />}
+      {dopo ? <a class="succ" href={href(dopo.url!)}><span>Successiva →</span>{dopo.titolo}</a> : <span />}
+    </nav>
+  </div>
+  {demo && <ProvaIdentita />}
+  {import.meta.env.DEV && <a class="modifica-pagina" href={`/editor/?pagina=${tipo === 'progetto' ? 'progetti' : 'fasi'}/${id}`}>✎ Modifica questa pagina</a>}
+</Base>

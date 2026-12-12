@@ -1,0 +1,62 @@
+---
+// Pannello SOLO per l'anteprima del prototipo: simula cosa succede quando lo studente
+// cambia l'identità nel CMS. Nel sito vero l'identità si imposta dall'editor.
+import { PRESET, FONT } from '../lib/identita';
+const dati = Object.fromEntries(Object.entries(PRESET).map(([k, p]) => [k, { ...p, ft: FONT[p.font_titoli], fb: FONT[p.font_testo] }]));
+---
+<aside class="prova" aria-label="Prova un'identità">
+  <details>
+    <summary>Prova un'identità</summary>
+    <p class="prova__nota">Simulazione: nel sito vero questi valori si impostano dall'editor.</p>
+    <div class="prova__preset">
+      <button type="button" data-reset>Originale</button>
+      {Object.entries(PRESET).map(([k, p]) => <button type="button" data-preset={k}>{p.nome}</button>)}
+    </div>
+    <label>Accento <input type="color" data-var="--id-accento" /></label>
+    <label>Tenue <input type="color" data-var="--id-tenue" /></label>
+    <label>Sfondo <input type="color" data-var="--id-sfondo" /></label>
+    <label>Testo <input type="color" data-var="--id-testo" /></label>
+    <label>Font titoli
+      <select data-font="--id-font-titoli">{Object.keys(FONT).map((f) => <option value={f}>{f}</option>)}</select>
+    </label>
+    <label>Font testo
+      <select data-font="--id-font-testo">{Object.keys(FONT).map((f) => <option value={f}>{f}</option>)}</select>
+    </label>
+  </details>
+</aside>
+<script is:inline define:vars={{ dati, font: FONT }}>
+  const el = document.querySelector('.progetto');
+  const KEY = 'prova-identita';
+  let stato = {};
+  try { stato = JSON.parse(sessionStorage.getItem(KEY) || '{}'); } catch {}
+  const set = (k, v) => {
+    el.style.setProperty(k, v); stato[k] = v;
+    try { sessionStorage.setItem(KEY, JSON.stringify(stato)); } catch {}
+  };
+  Object.entries(stato).forEach(([k, v]) => el.style.setProperty(k, v));
+  const sync = () => {
+    const cs = getComputedStyle(el);
+    document.querySelectorAll('.prova [data-var]').forEach((i) => {
+      const v = cs.getPropertyValue(i.dataset.var).trim();
+      if (/^#[0-9a-f]{6}$/i.test(v)) i.value = v;
+    });
+  };
+  document.querySelectorAll('.prova [data-preset]').forEach((b) => b.addEventListener('click', () => {
+    const p = dati[b.dataset.preset];
+    set('--id-sfondo', p.sfondo); set('--id-testo', p.testo); set('--id-accento', p.accento);
+    set('--id-tenue', p.tenue); set('--id-su-accento', p.testo_su_accento);
+    set('--id-font-titoli', p.ft); set('--id-font-testo', p.fb);
+    set('--id-maiuscolo', p.maiuscolo_titoli ? 'uppercase' : 'none'); set('--id-raggio', p.raggio || '0px');
+    document.querySelector('.prova [data-font="--id-font-titoli"]').value = p.font_titoli;
+    document.querySelector('.prova [data-font="--id-font-testo"]').value = p.font_testo;
+    sync();
+  }));
+  document.querySelector('.prova [data-reset]').addEventListener('click', () => {
+    Object.keys(stato).forEach((k) => el.style.removeProperty(k)); stato = {};
+    try { sessionStorage.removeItem(KEY); } catch {}
+    sync();
+  });
+  document.querySelectorAll('.prova [data-var]').forEach((i) => i.addEventListener('input', () => set(i.dataset.var, i.value)));
+  document.querySelectorAll('.prova [data-font]').forEach((s) => s.addEventListener('change', () => set(s.dataset.font, font[s.value])));
+  sync();
+</script>

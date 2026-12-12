@@ -1,0 +1,302 @@
+// Area docenti: corsi, anni, ordine dei progetti, pagine del sito e (solo admin) accessi
+import { useEffect, useState } from 'react';
+import { chiedi, vai, chiEntra, type Io } from './api';
+import { Barra, Schermata, Aggiungi, NomeModificabile } from './Barra';
+import { useRiordina } from './trascina';
+import { t } from './lingua';
+
+type Prog = { id: string; titolo: string; nascosta?: boolean };
+type Anno = { id: string; titolo: string; progetti: Prog[] };
+type Corso = { id: string; titolo: string; anni: Anno[] };
+type Fase = { id: string; titolo: string; sotto: string; ordine: number; nascosta?: boolean };
+type DoveAnno = { id: string; titolo: string };
+
+// pagine di un progetto, aperte a richiesta
+function PagineProgetto({ id }: { id: string }) {
+  const [fasi, setFasi] = useState<Fase[] | null>(null);
+  useEffect(() => { chiedi<{ fasi: Fase[] }>('progetto', undefined, `?id=${encodeURIComponent(id)}`).then((d) => setFasi(d.fasi)).catch(() => setFasi([])); }, [id]);
+  if (!fasi) return <p className="tenue sotto-elenco">{t('Caricamento…')}</p>;
+  const figli = (m: string) => fasi.filter((f) => (f.sotto || '') === m).sort((a, b) => a.ordine - b.ordine);
+  const ramo = (m: string, livello: number): JSX.Element[] => figli(m).flatMap((f) => [
+    <li key={f.id} style={{ paddingLeft: livello * 18 }} className={f.nascosta ? 'voce--nascosta' : ''}>
+      <a href={`/editor/?pagina=fasi/${f.id}`}>{f.titolo}</a>
+    </li>,
+    ...ramo(f.id, livello + 1),
+  ]);
+  return (
+    <ul className="sotto-elenco">
+      <li><a href={`/editor/?pagina=progetti/${id}`}>★ {t('Pagina principale')}</a></li>
+      {ramo('', 0)}
+      {fasi.length === 0 && <li className="tenue">{t('Nessuna altra pagina')}</li>}
+    </ul>
+  );
+}
+
+function Progetti({ anno, anni, ricarica }: { anno: Anno; anni: DoveAnno[]; ricarica: () => void }) {
+  const [lista, setLista] = useState(anno.progetti);
+  const [aperti, setAperti] = useState<Set<string>>(new Set());
+  useEffect(() => setLista(anno.progetti), [anno]);
+  const trascina = useRiordina(lista.map((p) => p.id), async (ids) => {
+    setLista(ids.map((id) => lista.find((p) => p.id === id)!));
+    try { await chiedi('progetti-ordine', { ids }); } catch (e: any) { alert(e.message); ricarica(); }
+  });
+  if (!lista.length) return <p className="tenue sotto-elenco">{t('Nessun progetto in questo anno')}</p>;
+  return (
+    <ul className="elenco-progetti">
+      {lista.map((p) => (
+        <li key={p.id} {...trascina(p.id)}>
+          <div className="voce voce--progetto">
+            <span className="voce__maniglia" title={t('Trascina per cambiare l\'ordine')} aria-hidden="true">⠿</span>
+            <button type="button" className="apri-chiudi" aria-expanded={aperti.has(p.id)} aria-label={t('Pagine di {p}', { p: p.titolo })}
+              onClick={() => { const n = new Set(aperti); n.has(p.id) ? n.delete(p.id) : n.add(p.id); setAperti(n); }} />
+            <a className="voce__titolo" href={`/editor/?progetto=${p.id}`} draggable={false}>{p.titolo}</a>
+            <span className="voce__azioni">
+              <select className="sposta" aria-label={t('Sposta {p} in un altro corso o anno', { p: p.titolo })} value=""
+                onChange={async (e) => {
+                  const dove = e.target.value; if (!dove) return;
+                  const nome = anni.find((a) => a.id === dove)?.titolo;
+                  if (!confirm(t('Spostare "{p}" in {dove}?', { p: p.titolo, dove: nome ?? dove }))) return;
+                  try { await chiedi('sposta-progetto', { progetto: p.id, anno: dove }); ricarica(); } catch (x: any) { alert(x.message); }
+                }}>
+                <option value="">{t('Sposta in…')}</option>
+                {anni.filter((a) => a.id !== anno.id).map((a) => <option key={a.id} value={a.id}>{a.titolo}</option>)}
+              </select>
+            </span>
+          </div>
+          {aperti.has(p.id) && <PagineProgetto id={p.id} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Anni({ corso, anni, ricarica }: { corso: Corso; anni: DoveAnno[]; ricarica: () => void }) {
+  const trascina = useRiordina(corso.anni.map((a) => a.id), async (ids) => {
+    try { await chiedi('riordina', { c: 'catalogo', ids }); } catch (e: any) { alert(e.message); }
+    ricarica();
+  });
+  return (
+    <div className="anni">
+      {corso.anni.map((a) => (
+        <div key={a.id} className="anno-blocco" {...trascina(a.id)}>
+          <div className="voce voce--anno">
+            <span className="voce__maniglia" title={t('Trascina')} aria-hidden="true">⠿</span>
+            <NomeModificabile valore={a.titolo} salva={async (v) => { await chiedi('rinomina', { c: 'catalogo', id: a.id, titolo: v }); ricarica(); }} />
+            <span className="tenue">{a.progetti.length === 1 ? t('1 progetto') : t('{n} progetti', { n: a.progetti.length })}</span>
+            <span className="voce__azioni">
+              <button type="button" className="bottoncino bottoncino--pericolo" title={t('Elimina l\'anno')} aria-label={t('Elimina l\'anno {a}', { a: a.titolo })} onClick={async () => {
+                if (!confirm(t('Eliminare l\'anno {a} di {c}?', { a: a.titolo, c: corso.titolo }))) return;
+                try { await chiedi('elimina', { c: 'catalogo', id: a.id }); ricarica(); } catch (e: any) { alert(e.message); }
+              }}>🗑</button>
+            </span>
+          </div>
+          <Progetti anno={a} anni={anni} ricarica={ricarica} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+type Pagina = { id: string; titolo: string; nascosta?: boolean };
+
+function PagineSito({ pagine, ricarica }: { pagine: Pagina[]; ricarica: () => void }) {
+  const [lista, setLista] = useState(pagine);
+  useEffect(() => setLista(pagine), [pagine]);
+  const trascina = useRiordina(lista.map((p) => p.id), async (ids) => {
+    setLista(ids.map((id) => lista.find((p) => p.id === id)!));
+    // le pagine libere stanno nel menu dopo i corsi
+    try { await chiedi('riordina', { c: 'catalogo', ids, da: 101 }); } catch (e: any) { alert(e.message); ricarica(); }
+  });
+  return (
+    <div className="riquadro">
+      <h2>{t('Pagine del sito')}</h2>
+      <p className="tenue">{t('L\'elenco dei corsi in home e quello dei progetti nelle pagine dei corsi si aggiornano da soli: qui cambi copertina e testi.')}</p>
+      <ul className="elenco-semplice">
+        <li className="voce">
+          <span className="voce__maniglia" aria-hidden="true">★</span>
+          <a className="voce__titolo" href="/editor/?pagina=catalogo/home-page">Home</a>
+          <span className="voce__azioni"><a className="bottone bottone--piccolo" href="/editor/?pagina=catalogo/home-page">{t('Modifica')}</a></span>
+        </li>
+        {lista.map((p) => (
+          <li key={p.id} className={`voce${p.nascosta ? ' voce--nascosta' : ''}`} {...trascina(p.id)}>
+            <span className="voce__maniglia" title={t('Trascina')} aria-hidden="true">⠿</span>
+            <a className="voce__titolo" href={`/editor/?pagina=catalogo/${p.id}`} draggable={false}>{p.titolo}</a>
+            <span className="voce__azioni">
+              <button type="button" className="bottoncino" aria-pressed={!!p.nascosta}
+                title={p.nascosta ? t('Nascosta nel menu laterale: clic per mostrarla') : t('Visibile nel menu laterale: clic per nasconderla')}
+                aria-label={p.nascosta ? t('Mostra "{p}" nel menu', { p: p.titolo }) : t('Nascondi "{p}" dal menu', { p: p.titolo })}
+                onClick={async () => {
+                  setLista(lista.map((x) => (x.id === p.id ? { ...x, nascosta: !p.nascosta } : x)));
+                  try { await chiedi('visibilita', { c: 'catalogo', id: p.id, nascosta: !p.nascosta }); } catch (e: any) { alert(e.message); ricarica(); }
+                }}>{p.nascosta ? '⊘' : '👁'}</button>
+              <a className="bottone bottone--piccolo" href={`/editor/?pagina=catalogo/${p.id}`}>{t('Modifica')}</a>
+              <button type="button" className="bottoncino bottoncino--pericolo" title={t('Elimina la pagina')} aria-label={t('Elimina la pagina {p}', { p: p.titolo })} onClick={async () => {
+                if (!confirm(t('Eliminare la pagina "{p}"?', { p: p.titolo }))) return;
+                try { await chiedi('elimina', { c: 'catalogo', id: p.id }); ricarica(); } catch (e: any) { alert(e.message); }
+              }}>🗑</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Aggiungi etichetta={t('Nuova pagina (es. Chi siamo)')} campi={[{ nome: 'titolo', segnaposto: t('Titolo della pagina'), obbligatorio: true }]}
+        invia={async (v) => { const j = await chiedi<{ col: string; id: string }>('nuova-pagina-libera', v); vai(`?pagina=${j.col}/${j.id}`); }} />
+    </div>
+  );
+}
+
+// ---------------- accessi: solo admin
+type Utente = { email: string; ruolo: 'studente' | 'editor' | 'admin'; anno?: string; aggiunto?: string };
+type Richiesta = { email: string; nome?: string; data?: string };
+
+function Accessi({ anni }: { anni: DoveAnno[] }) {
+  const [dati, setDati] = useState<{ utenti: Utente[]; richieste: Richiesta[] } | null>(null);
+  const [testo, setTesto] = useState('');
+  const [tipo, setTipo] = useState<'studente' | 'docente'>('studente');
+  const [anno, setAnno] = useState(anni[0]?.id ?? '');
+  const [ruolo, setRuolo] = useState<'editor' | 'admin'>('editor');
+  const [esito, setEsito] = useState<any>(null);
+  const carica = () => chiedi('accessi').then(setDati).catch((e) => alert(e.message));
+  useEffect(() => { carica(); }, []);
+  useEffect(() => { if (!anno && anni[0]) setAnno(anni[0].id); }, [anni]);
+  if (!dati) return <div className="riquadro"><h2>{t('Accessi')}</h2><p className="tenue">{t('Caricamento…')}</p></div>;
+
+  const docenti = dati.utenti.filter((u) => u.ruolo !== 'studente').sort((a, b) => a.email.localeCompare(b.email));
+  const studenti = dati.utenti.filter((u) => u.ruolo === 'studente');
+  const gruppi = [...anni.map((a) => ({ id: a.id, titolo: a.titolo })), { id: '', titolo: t('Senza anno') }]
+    .map((g) => ({ ...g, persone: studenti.filter((s) => (s.anno ?? '') === g.id || (g.id === '' && !anni.some((a) => a.id === s.anno))).sort((a, b) => a.email.localeCompare(b.email)) }))
+    .filter((g) => g.persone.length);
+  const togli = async (u: Utente) => {
+    if (!confirm(t('Togliere l\'accesso a {e}?', { e: u.email }))) return;
+    try { await chiedi('accessi-rimuovi', { email: u.email }); carica(); } catch (e: any) { alert(e.message); }
+  };
+
+  return (
+    <div className="riquadro accessi">
+      <h2>{t('Accessi')} <span className="etichetta-admin">admin</span></h2>
+      <p className="tenue">{t('Entrano solo gli indirizzi in elenco. Gli studenti modificano i progetti; i docenti editor anche corsi, anni e pagine del sito; gli admin anche gli accessi.')}</p>
+
+      <form className="campi accessi__modulo" onSubmit={async (e) => {
+        e.preventDefault();
+        try { const r = await chiedi('accessi-aggiungi', { testo, tipo, anno: tipo === 'studente' ? anno : undefined, ruolo }); setEsito(r); if (r.aggiunti.length || r.aggiornati.length) setTesto(''); carica(); }
+        catch (x: any) { alert(x.message); }
+      }}>
+        <label>{t('Indirizzi email')}
+          <textarea rows={3} value={testo} onChange={(e) => setTesto(e.target.value)} placeholder={t('Incolla uno o più indirizzi, separati da spazio, virgola o tab')} required />
+        </label>
+        <div className="scelta-tipo" role="radiogroup" aria-label={t('Tipo di accesso')}>
+          <label className="interruttore"><input type="radio" name="tipo" checked={tipo === 'studente'} onChange={() => setTipo('studente')} /> {t('Studenti')}</label>
+          <label className="interruttore"><input type="radio" name="tipo" checked={tipo === 'docente'} onChange={() => setTipo('docente')} /> {t('Docenti')}</label>
+        </div>
+        {tipo === 'studente'
+          ? <label>{t('Corso e anno')}<select value={anno} onChange={(e) => setAnno(e.target.value)}>{anni.map((a) => <option key={a.id} value={a.id}>{a.titolo}</option>)}</select></label>
+          : <label>{t('Ruolo')}<select value={ruolo} onChange={(e) => setRuolo(e.target.value as any)}><option value="editor">{t('Editor (progetti, corsi e pagine)')}</option><option value="admin">{t('Admin (anche gli accessi)')}</option></select></label>}
+        <button type="submit" className="bottone bottone--pieno">{t('Aggiungi')}</button>
+        {esito && (
+          <div className="esito" role="status">
+            {esito.aggiunti.length > 0 && <p>{t('Aggiunti: {n}', { n: esito.aggiunti.length })}</p>}
+            {esito.aggiornati.length > 0 && <p>{t('Già presenti, aggiornati: {n}', { n: esito.aggiornati.length })}</p>}
+            {esito.scartati.length > 0 && <p className="errore">{t('Non aggiunti:')} {esito.scartati.map((s: any) => `${s.email} (${t(s.motivo)})`).join(', ')}</p>}
+          </div>
+        )}
+      </form>
+
+      {dati.richieste.length > 0 && (
+        <>
+          <h3>{t('Richieste in attesa')} <span className="conteggio">{dati.richieste.length}</span></h3>
+          <ul className="persone">
+            {dati.richieste.map((r) => (
+              <li key={r.email}><span>{r.email}</span><button type="button" className="bottone bottone--piccolo" onClick={() => setTesto((x) => `${x} ${r.email}`.trim())}>{t('Metti nel modulo')}</button></li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h3>{t('Docenti')} <span className="conteggio">{docenti.length}</span></h3>
+      {docenti.length === 0 && <p className="tenue">{t('Nessun docente in elenco.')}</p>}
+      <ul className="persone">
+        {docenti.map((u) => (
+          <li key={u.email}>
+            <span>{u.email}</span>
+            <select value={u.ruolo} aria-label={t('Ruolo di {e}', { e: u.email })} onChange={async (e) => {
+              try { await chiedi('accessi-modifica', { email: u.email, ruolo: e.target.value }); carica(); } catch (x: any) { alert(x.message); }
+            }}><option value="editor">Editor</option><option value="admin">Admin</option></select>
+            <button type="button" className="bottoncino bottoncino--pericolo" aria-label={t('Togli {e}', { e: u.email })} title={t('Togli l\'accesso')} onClick={() => togli(u)}>🗑</button>
+          </li>
+        ))}
+      </ul>
+
+      <h3>{t('Studenti')} <span className="conteggio">{studenti.length}</span></h3>
+      {studenti.length === 0 && <p className="tenue">{t('Nessuno studente in elenco.')}</p>}
+      {gruppi.map((g) => (
+        <details key={g.id || 'senza'} className="gruppo">
+          <summary>{g.titolo} <span className="conteggio">{g.persone.length}</span></summary>
+          <ul className="persone">
+            {g.persone.map((u) => (
+              <li key={u.email}>
+                <span>{u.email}</span>
+                <button type="button" className="bottoncino bottoncino--pericolo" aria-label={t('Togli {e}', { e: u.email })} title={t('Togli l\'accesso')} onClick={() => togli(u)}>🗑</button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+export default function Docenti() {
+  const [corsi, setCorsi] = useState<Corso[] | null>(null);
+  const [pagine, setPagine] = useState<Pagina[]>([]);
+  const [errore, setErrore] = useState('');
+  const [io, setIo] = useState<Io | null>(null);
+  const carica = () => chiedi<{ corsi: Corso[]; pagine: Pagina[] }>('catalogo').then((d) => { setCorsi(d.corsi); setPagine(d.pagine); }).catch((e) => setErrore(e.message));
+  useEffect(() => { carica(); chiEntra().then(setIo); }, []);
+  const trascina = useRiordina((corsi ?? []).map((c) => c.id), async (ids) => {
+    setCorsi(ids.map((id) => corsi!.find((c) => c.id === id)!));
+    try { await chiedi('riordina', { c: 'catalogo', ids }); } catch (e: any) { alert(e.message); carica(); }
+  });
+  const anni: DoveAnno[] = (corsi ?? []).flatMap((c) => c.anni.map((a) => ({ id: a.id, titolo: `${c.titolo} · ${a.titolo}` })));
+
+  if (io && io.ruolo === 'studente') return <><Barra titolo={t('Area docenti')} indietro={{ href: '/editor/', testo: t('Progetti') }} /><Schermata><p>{t('Quest\'area è riservata ai docenti.')}</p></Schermata></>;
+
+  return (
+    <>
+      <Barra titolo={t('Area docenti')} sotto={t('Corsi, progetti, pagine e accessi')} indietro={{ href: '/editor/', testo: t('Progetti') }} />
+      <Schermata>
+        {errore && <p className="errore">{errore}</p>}
+        <div className="due-colonne due-colonne--larga">
+          <section>
+            <p className="tenue">{t('Trascina corsi, anni e progetti per cambiarne l\'ordine sul sito. Clic sul nome di un corso o di un anno per rinominarlo; sulla freccia di un progetto per vederne le pagine.')}</p>
+            {corsi?.map((c) => (
+              <div key={c.id} className="riquadro corso-riquadro" {...trascina(c.id)}>
+                <div className="corso-riquadro__testa">
+                  <span className="voce__maniglia" title={t('Trascina')} aria-hidden="true">⠿</span>
+                  <NomeModificabile classe="nome--grande" valore={c.titolo} salva={async (v) => { await chiedi('rinomina', { c: 'catalogo', id: c.id, titolo: v }); carica(); }} />
+                  <span className="voce__azioni">
+                    <a className="bottone bottone--piccolo" href={`/editor/?pagina=catalogo/${c.id}`}>{t('Copertina e testo')}</a>
+                    <button type="button" className="bottoncino bottoncino--pericolo" title={t('Elimina il corso')} aria-label={t('Elimina il corso {c}', { c: c.titolo })} onClick={async () => {
+                      if (!confirm(t('Eliminare il corso {c}?', { c: c.titolo }))) return;
+                      try { await chiedi('elimina', { c: 'catalogo', id: c.id }); carica(); } catch (e: any) { alert(e.message); }
+                    }}>🗑</button>
+                  </span>
+                </div>
+                <Anni corso={c} anni={anni} ricarica={carica} />
+                <Aggiungi etichetta={t('Nuovo anno accademico')} campi={[{ nome: 'titolo', segnaposto: t('Per esempio 2026/27'), obbligatorio: true }]}
+                  invia={async (v) => { await chiedi('nuovo-anno', { corso: c.id, titolo: v.titolo }); carica(); }} />
+              </div>
+            ))}
+            <div className="riquadro riquadro--tratteggiato">
+              <Aggiungi etichetta={t('Nuovo corso')}
+                campi={[{ nome: 'titolo', segnaposto: t('Nome del corso'), obbligatorio: true }, { nome: 'anno', segnaposto: t('Primo anno accademico, per esempio 2026/27') }]}
+                invia={async (v) => { await chiedi('nuovo-corso', v); carica(); }} />
+            </div>
+          </section>
+          <aside>
+            <PagineSito pagine={pagine} ricarica={carica} />
+            {io?.ruolo === 'admin' && corsi && <Accessi anni={anni} />}
+          </aside>
+        </div>
+      </Schermata>
+    </>
+  );
+}

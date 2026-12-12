@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import PaginaCatalogo from '../components/PaginaCatalogo.astro';
+import { href } from '../lib/site';
+export async function getStaticPaths() {
+  const cat = await getCollection('catalogo');
+  return cat.filter((c) => c.id !== 'home-page').map((e) => ({ params: { slug: e.id }, props: { e } }));
+}
+const { e } = Astro.props;
+// gli anni non sono più pagine: il vecchio indirizzo porta alla sezione nella pagina del corso
+const anno = e.data.tipo_pagina === 'anno' && e.data.genitore ? href(`/${e.data.genitore}/#${e.id}`) : null;
+---
+{anno ? (
+  <html lang="it">
+    <head><meta charset="utf-8" /><meta http-equiv="refresh" content={`0; url=${anno}`} /><link rel="canonical" href={anno} /><title>{e.data.titolo}</title></head>
+    <body><a href={anno}>{e.data.titolo}</a></body>
+  </html>
+) : <PaginaCatalogo e={e} />}

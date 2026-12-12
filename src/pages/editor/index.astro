@@ -1,0 +1,29 @@
+---
+// Editor visivo a blocchi (Puck). In locale funziona con `npm run dev`;
+// online solo quando c'è l'accesso con Google (variabile PUBLIC_EDITOR_ONLINE=1).
+import Editor from '../../editor/Editor';
+const attivo = import.meta.env.DEV || import.meta.env.PUBLIC_EDITOR_ONLINE === '1';
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Editor · The Whole IED Catalogue</title>
+    <link rel="icon" href="/favicon.png" />
+    <style>
+      html, body { margin: 0; height: 100%; }
+      .presto { display: grid; place-content: center; min-height: 100%; padding: 24px; font: 17px/1.5 system-ui, sans-serif; text-align: center; color: #222; }
+      .presto a { color: #e30613; }
+    </style>
+  </head>
+  <body>
+    {attivo ? <Editor client:only="react" /> : (
+      <main class="presto">
+        <h1>L'editor online arriva presto</h1>
+        <p><a href="/">Torna al catalogo</a></p>
+      </main>
+    )}
+  </body>
+</html>

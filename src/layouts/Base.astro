@@ -1,0 +1,136 @@
+---
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/700.css';
+import '@fontsource/dm-sans/800.css';
+import '@fontsource/unbounded/500.css';
+import '@fontsource/unbounded/700.css';
+import '@fontsource/unbounded/800.css';
+import '@fontsource/inter/300.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/syne/700.css';
+import '@fontsource/archivo-black/400.css';
+import '@fontsource/fraunces/400.css';
+import '@fontsource/fraunces/700.css';
+import '@fontsource/playfair-display/700.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/sito.css';
+import Menu from '../components/Menu.astro';
+import { albero, antenati, href, type Nodo } from '../lib/site';
+
+interface Props {
+  titolo: string;
+  tipo: Nodo['tipo'];
+  id: string;
+  identitaCss?: string;
+}
+const { titolo, tipo, id, identitaCss } = Astro.props;
+const { radici } = await albero();
+const avi = await antenati(tipo, id);
+const aperti = new Set(avi.map((n) => `${n.tipo}:${n.id}`));
+// l'editor è attivo in locale; online solo quando c'è l'accesso con Google (PUBLIC_EDITOR_ONLINE=1)
+const editorAttivo = import.meta.env.DEV || import.meta.env.PUBLIC_EDITOR_ONLINE === '1';
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titolo} · The Whole IED Catalogue</title>
+    <link rel="icon" href={href('/favicon.png')} type="image/png" />
+    {identitaCss && <style is:inline set:html={identitaCss}></style>}
+  </head>
+  <body>
+    <a class="salta" href="#contenuto">Vai al contenuto</a>
+    <button type="button" class="menu-pulsante" aria-controls="barra" aria-expanded="false" aria-label="Apri il menu">
+      <svg class="icona-apri" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+      <svg class="icona-chiudi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+    </button>
+    <aside class="barra" id="barra">
+      <a class="marchio" href={href('/')}>
+        <img class="marchio__logo" src={href('/logo/ied-logo-nero.png')} alt="IED Istituto Europeo di Design" width="132" height="45" />
+        <span class="marchio__nome">The Whole<br />IED Catalogue</span>
+        <span class="marchio__sede">Torino · Design della Comunicazione</span>
+      </a>
+      <nav aria-label="Indice del catalogo">
+        <Menu nodi={radici} attivo={`${tipo}:${id}`} aperti={aperti} />
+      </nav>
+      {editorAttivo && <a class="accedi" href={href('/editor/')}>Accedi / Modifica</a>}
+    </aside>
+    <dialog class="lightbox" aria-label="Immagine ingrandita">
+      <button type="button" class="lightbox__chiudi" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+      </button>
+      <figure><img alt="" /><figcaption></figcaption></figure>
+    </dialog>
+    <div class="contenuto">
+      <main id="contenuto" tabindex="-1">
+        <slot />
+      </main>
+      <footer class="piede">
+        <img class="piede__logo" src={href('/logo/ied-logo-bianco.png')} alt="IED" width="110" height="38" />
+        <p>Tutti i materiali caricati sono di esclusiva proprietà di studentə e docentə che li hanno caricati e possono essere condivisi solo previa autorizzazione. Per richieste e informazioni contattare il coordinatore: <a href="mailto:d.gui@ied.it">d.gui@ied.it</a></p>
+      </footer>
+    </div>
+    <script is:inline>
+      // menu su telefono: pulsante accessibile (Invio, spazio, Esc per chiudere)
+      (() => {
+        const b = document.querySelector('.menu-pulsante');
+        const imposta = (aperto) => {
+          document.body.classList.toggle('menu-aperto', aperto);
+          b.setAttribute('aria-expanded', String(aperto));
+          b.setAttribute('aria-label', aperto ? 'Chiudi il menu' : 'Apri il menu');
+        };
+        b.addEventListener('click', () => imposta(!document.body.classList.contains('menu-aperto')));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-aperto')) { imposta(false); b.focus(); } });
+        // immagini: pulsante in basso a sinistra per vederle intere in una finestra
+        const box = document.querySelector('.lightbox');
+        const boxImg = box.querySelector('img');
+        const boxDid = box.querySelector('figcaption');
+        const icona = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 10V4h6M20 14v6h-6M4 4l6.5 6.5M20 20l-6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        document.querySelectorAll('main .el-immagine img, main .immagine img, main .griglia img, main .media-testo > img').forEach((img) => {
+          if (!img.hasAttribute('data-ingrandibile') || img.getBoundingClientRect().width < 120) return; // solo se scelto nell'editor; mai sulle miniature
+          const avvolgi = document.createElement('span');
+          avvolgi.className = 'ingrandibile';
+          img.replaceWith(avvolgi);
+          avvolgi.appendChild(img);
+          const p = document.createElement('button');
+          p.type = 'button';
+          p.className = 'ingrandisci';
+          p.setAttribute('aria-label', img.alt ? `Ingrandisci: ${img.alt}` : 'Ingrandisci l\'immagine');
+          p.innerHTML = icona;
+          p.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            boxImg.src = img.currentSrc || img.src;
+            boxImg.alt = img.alt;
+            const did = img.closest('figure')?.querySelector('figcaption')?.textContent?.trim() ?? '';
+            boxDid.textContent = did;
+            boxDid.hidden = !did;
+            box.showModal();
+          });
+          avvolgi.appendChild(p);
+        });
+        box.querySelector('.lightbox__chiudi').addEventListener('click', () => box.close());
+        box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+        box.addEventListener('close', () => { boxImg.removeAttribute('src'); });
+        // frecce del menu laterale: aprono e chiudono le sottovoci
+        document.querySelectorAll('.menu__apri').forEach((f) => f.addEventListener('click', () => {
+          const sotto = document.getElementById(f.getAttribute('aria-controls'));
+          const aperto = f.getAttribute('aria-expanded') !== 'true';
+          f.setAttribute('aria-expanded', String(aperto));
+          if (sotto) sotto.hidden = !aperto;
+        }));
+      })();
+    </script>
+    <script>
+      // solo in locale: dopo un salvataggio dall'editor le pagine del sito aperte si aggiornano da sole
+      if (import.meta.hot) import.meta.hot.on('catalogo:aggiornato', () => window.location.reload());
+    </script>
+  </body>
+</html>

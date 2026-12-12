@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+import PaginaProgetto from '../../../components/PaginaProgetto.astro';
+export async function getStaticPaths() {
+  const prog = await getCollection('progetti');
+  return prog.map((p) => ({ params: { progetto: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+---
+<PaginaProgetto tipo="progetto" id={p.id} progetto={p.id} dati={p.data} />

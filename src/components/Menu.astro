@@ -1,0 +1,31 @@
+---
+import type { Nodo } from '../lib/site';
+import { href } from '../lib/site';
+
+interface Props { nodi: Nodo[]; attivo: string; aperti: Set<string>; livello?: number; id?: string; chiuso?: boolean }
+const { nodi, attivo, aperti, livello = 0, id, chiuso = false } = Astro.props;
+// le pagine nascoste (e le loro sottopagine) non compaiono nel menu, ma restano raggiungibili
+const visibili = (l: Nodo[]) => l.filter((n) => !n.nascosto);
+const idSotto = (n: Nodo) => `menu-${n.tipo}-${n.id}`;
+---
+<ul class={`menu menu--l${livello}`} id={id} hidden={chiuso}>
+  {visibili(nodi).map((n) => {
+    const k = `${n.tipo}:${n.id}`;
+    const aperto = aperti.has(k) || k === attivo;
+    const corrente = k === attivo ? 'page' : undefined;
+    const figli = visibili(n.figli);
+    return (
+      <li class:list={[{ attivo: k === attivo, 'con-figli': figli.length > 0 }]}>
+        <div class="menu__voce">
+          {figli.length > 0 && (
+            <button type="button" class="menu__apri" aria-expanded={aperto ? 'true' : 'false'} aria-controls={idSotto(n)}>
+              <span class="solo-lettori">Sottovoci di {n.titolo}</span>
+            </button>
+          )}
+          {n.url ? <a href={href(n.url)} aria-current={corrente}>{n.titolo}</a> : <span>{n.titolo}</span>}
+        </div>
+        {figli.length > 0 && <Astro.self nodi={figli} attivo={attivo} aperti={aperti} livello={livello + 1} id={idSotto(n)} chiuso={!aperto} />}
+      </li>
+    );
+  })}
+</ul>

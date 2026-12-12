@@ -1,0 +1,140 @@
+{
+ "pagine": 143,
+ "per_collezione": {
+  "catalogo": 3,
+  "progetti": 12,
+  "fasi": 128
+ },
+ "embed_da_recuperare": [
+  {
+   "pagina": "7. Prototipo e test",
+   "url": "https://drive.google.com/file/d/17khCi1MV-PbBVZnN-EVeaiRdx33v84Qq/preview"
+  },
+  {
+   "pagina": "Benedetta Bruna",
+   "url": "https://drive.google.com/file/d/1eWylQ1If2O2oPyFulG29S9k7E7UrtIri/preview"
+  },
+  {
+   "pagina": "Benedetta Bruna",
+   "url": "https://drive.google.com/file/d/1uquEg01iRYAXIQAkMOaEnwclOD3s_0qH/preview"
+  },
+  {
+   "pagina": "Gaia Roveglia",
+   "url": "https://drive.google.com/file/d/17dJtqxskFcsxaO_19SQ7JwqF0ww7pv22/preview"
+  },
+  {
+   "pagina": "Gaia Roveglia",
+   "url": "https://drive.google.com/file/d/1hVPabk9FlLQbi0Crtnc61G6YR1X-lMUs/preview"
+  },
+  {
+   "pagina": "Elena Manzin",
+   "url": "https://drive.google.com/file/d/1qSH2Z1FccpG-cSciY0T_TBJB61D-3RLn/preview"
+  },
+  {
+   "pagina": "4ricercaquantitativa",
+   "url": "(embed senza URL: HTML/Figma incorporato, da verificare a mano)"
+  },
+  {
+   "pagina": "JY-Prototipo",
+   "url": "(embed senza URL: HTML/Figma incorporato, da verificare a mano)"
+  },
+  {
+   "pagina": "Sisence - Prototipo",
+   "url": "https://drive.google.com/file/d/1h9FlbltU8oGKGlC73f4p_ukb9mv9y8bo/preview"
+  },
+  {
+   "pagina": "Sisence - Prototipo",
+   "url": "https://drive.google.com/file/d/11aClD7PAg-w3sZWFbwDfcLvoc7KCWFFr/preview"
+  },
+  {
+   "pagina": "Sisence - Prototipo",
+   "url": "https://drive.google.com/file/d/1BJiU35aqNXdt_MyApQrJPdCYmja5pBZu/preview"
+  },
+  {
+   "pagina": "Sisence - Prototipo",
+   "url": "https://drive.google.com/file/d/1Gz90Z18xHaaKgmPFFYTTACNVlZFZDS8X/preview"
+  },
+  {
+   "pagina": "Sisence - Prototipo",
+   "url": "https://drive.google.com/file/d/1oMOD0o1Cc1PgxnxY8ZnmaVLh5Lk1oETD/preview"
+  },
+  {
+   "pagina": "Sisence - Prototipo",
+   "url": "https://drive.google.com/file/d/1JAxwCy1bB3qJwAvauk4HU9NQZ83jfoau/preview"
+  },
+  {
+   "pagina": "Sisence - Prototipo mobile",
+   "url": "https://drive.google.com/file/d/1utWa_2zkG8paQmhwxy3ZTZBwHL-HwpPo/preview"
+  },
+  {
+   "pagina": "Sisence - Flusso",
+   "url": "https://drive.google.com/file/d/1KIgEva7TPaaeC1eblQC0BD8UmisnarCZ/preview"
+  },
+  {
+   "pagina": "G5 - Prototipo",
+   "url": "https://drive.google.com/file/d/1XZK7XQ7ge_YMfERW4MPMJiRugUUsmgtE/preview"
+  }
+ ],
+ "immagini_non_standard": [],
+ "pagine_fuori_menu": [
+  " NikeAir_Lab - Campo.html",
+  "ALMA WATER La Stanza del Mare.html",
+  "Albori by Stark.html",
+  "Altre recensioni.html",
+  "Andrea Branzi  Damiano Gui.html",
+  "Andrea Branzi by Toyo Ito.html",
+  "Approfondimenti Aa 202627.html",
+  "Archivi Futuri.html",
+  "Blooming Imperfections.html",
+  "Coca-Cola zero worries - Arianna Bauducco.html",
+  "DROP CITY - BREW_LAB - Mistretta Alessia.html",
+  "Design Week 2026.html",
+  "Design evolutivo la forma della Meraviglia.html",
+  "Dropcity - Raghib Inas.html",
+  "Dropcity Modes of Material Mediation - Arianna.html",
+  "Dropcity Modes of Material Mediation - Paolo.html",
+  "ESQUISSE Dialogue with Materials.html",
+  "Eventi.html",
+  "Glo for art 2026.html",
+  "Gucci Memoria.html",
+  "Guggi Bamb Encounters.html",
+  "Hans Boodt Mannequins  REBEL Collection.html",
+  "Haruka Misawa Bit by Bit.html",
+  "IKEA - Alessandro Gobetto.html",
+  "IKEA Food For Thought - Chiara Giai Gischia.html",
+  "IKEA Food for thought.html",
+  "IKEA X CHUPA CHUPS - Mistretta Alessia.html",
+  "Ikea Food for thought - Arianna Bauducco.html",
+  "Ikea- Food for thought - Campo.html",
+  "Kaleido.html",
+  "Lella e Massimo Vignelli.html",
+  "Lexus SPACE.html",
+  "Liquid Chimeras.html",
+  "Marea  Tide.html",
+  "Material Futures - Campo.html",
+  "Material Futures - Chiara Giai Gischia.html",
+  "McDonalds POOL Ti sblocco un ricordo.html",
+  "Metamorphosis in Motion.html",
+  "Nike Air Lab - Alessandro Gobetto.html",
+  "Nike Air_Lab - Paolo Convertini.html",
+  "NikeAir_Lab -  Chiara Giai Gischia.html",
+  "NikeAir_Lab - Raghib Inas.html",
+  "POOL Ti sblocco un ricordo.html",
+  "Renaissance of the Real.html",
+  "SAMSUNG - ACT OF LOVE - Mistretta Alessia.html",
+  "Samsung Design is an Act of Love - Paolo.html",
+  "Samsung Design is an act of Love.html",
+  "Soundsorial design.html",
+  "Swatch  AIDADA.html",
+  "The nature of time.html",
+  "The sounf of premium - Raghib Inas.html",
+  "Urban Collective Project.html",
+  "Vessels of the Intangible.html",
+  "Viaggio in Italia AI Cinema.html",
+  "We Will Design 2026  Exhibit Hello Darkness.html"
+ ],
+ "voci_menu_senza_pagina": [
+  "2025/26",
+  "2025/26"
+ ]
+}

@@ -1,0 +1,162 @@
+---
+import { marked } from 'marked';
+import { href } from '../lib/site';
+import { FONT } from '../lib/identita';
+
+interface Props { blocchi: any[] }
+const { blocchi } = Astro.props;
+
+// i link interni del sito passano dalla base del sito
+const conBase = (h: string) => h.replace(/href="\/(?!\/)/g, `href="${href('/')}`);
+const md = (s: string) => conBase(marked.parse(s ?? '', { async: false }) as string);
+const mdInline = (s: string) => conBase(marked.parseInline(s ?? '', { async: false }) as string);
+const pulisci = (s?: string) => (s ?? '').replace(/[<>{};"]/g, '').trim();
+
+function embedUrl(u: string) {
+  try {
+    const url = new URL(u);
+    if (url.hostname.includes('youtube.com') && url.searchParams.get('v')) return `https://www.youtube-nocookie.com/embed/${url.searchParams.get('v')}`;
+    if (url.hostname === 'youtu.be') return `https://www.youtube-nocookie.com/embed${url.pathname}`;
+    if (url.hostname.includes('vimeo.com') && !url.hostname.startsWith('player')) return `https://player.vimeo.com/video${url.pathname}`;
+    if (url.hostname.includes('drive.google.com')) return u.replace(/\/view.*$/, '/preview');
+    if (url.hostname.includes('figma.com') && !url.hostname.startsWith('embed')) return `https://embed.figma.com${url.pathname}${url.search}&embed-host=catalogo`;
+    return u;
+  } catch { return u; }
+}
+const prop: Record<string, string> = { '16:9': '16 / 9', '4:3': '4 / 3', '1:1': '1 / 1', '9:16': '9 / 16' };
+// "4/3", "132/171", "1:1" → "4 / 3"; "originale" o vuoto → nessun ritaglio
+const rapporto = (p?: string) => {
+  const m = (p ?? '').match(/^\s*(\d+(?:\.\d+)?)\s*[/:x]\s*(\d+(?:\.\d+)?)\s*$/);
+  return m ? `${m[1]} / ${m[2]}` : null;
+};
+
+// chiave della fascia: blocchi consecutivi con lo stesso sfondo (senza immagine) diventano un'unica fascia
+const chiave = (b: any) => {
+  if (!b || b.immagine_sfondo) return null;
+  if (b.colore_sfondo) return `c:${b.colore_sfondo}`;
+  if (b.sfondo && b.sfondo !== 'nessuno') return `p:${b.sfondo}`;
+  return null;
+};
+
+function stileFascia(b: any) {
+  const s: string[] = [];
+  if (b.colore_sfondo) s.push(`background-color:${pulisci(b.colore_sfondo)}`);
+  if (b.immagine_sfondo) {
+    const v = b.velo ? Math.min(90, b.velo) / 100 : 0;
+    const vc = b.colore_velo && /^#[0-9a-f]{6}$/i.test(b.colore_velo) ? b.colore_velo : '#000000';
+    const rgba = `rgba(${parseInt(vc.slice(1, 3), 16)},${parseInt(vc.slice(3, 5), 16)},${parseInt(vc.slice(5, 7), 16)},${v})`;
+    s.push(`background-image:${v ? `linear-gradient(${rgba},${rgba}),` : ''}url("${href(pulisci(b.immagine_sfondo))}")`);
+  }
+  if (b.colore_testo) s.push(`color:${pulisci(b.colore_testo)}`);
+  return s.join(';');
+}
+
+function stileTesto(e: any) {
+  const s: string[] = [];
+  if (e.colore) s.push(`color:${pulisci(e.colore)}`);
+  if (e.font && FONT[e.font]) s.push(`font-family:${FONT[e.font]}`);
+  if (e.allineamento) s.push(`text-align:${{ sinistra: 'left', centro: 'center', destra: 'right', giustificato: 'justify' }[e.allineamento as string]}`);
+  return s.join(';');
+}
+const altezze: Record<string, string> = { media: '320px', alta: '480px', schermo: '80vh' };
+---
+{blocchi.map((b, i) => {
+  const k = chiave(b);
+  const preset = b.sfondo && b.sfondo !== 'nessuno' && !b.colore_sfondo ? b.sfondo : null;
+  const fascia = k || b.immagine_sfondo;
+  const cls = [
+    'blocco', `blocco--${b.tipo}`,
+    fascia && 'fascia', preset && `fascia--${preset}`, b.immagine_sfondo && 'fascia--immagine',
+    k && chiave(blocchi[i - 1]) === k && 'unito-sopra', k && chiave(blocchi[i + 1]) === k && 'unito-sotto',
+    b.colore_testo && 'testo-personalizzato',
+    b.allineamento === 'centro' && 'centrato', b.allineamento === 'destra' && 'a-destra',
+  ].filter(Boolean).join(' ');
+  return (
+    <section class={cls} style={stileFascia(b)}>
+      <div class="blocco__interno">
+        {b.tipo === 'testo' && <div class="testo" set:html={md(b.corpo)} />}
+
+        {b.tipo === 'immagine' && (
+          <figure class={`immagine immagine--${b.larghezza ?? 'piena'}`} style={b.dimensione ? `width:${b.dimensione}%` : ''}>
+            <img src={href(b.immagine)} alt={b.alt ?? ''} loading="lazy" data-ingrandibile={b.ingrandibile === true ? '' : undefined} style={rapporto(b.proporzione) ? `aspect-ratio:${rapporto(b.proporzione)};object-fit:cover` : ''} />
+            {b.didascalia && <figcaption>{b.didascalia}</figcaption>}
+          </figure>
+        )}
+
+        {b.tipo === 'media_testo' && (
+          <div class={`media-testo media-testo--${b.lato_immagine}`}>
+            <img src={href(b.immagine)} alt={b.alt ?? ''} loading="lazy" data-ingrandibile={b.ingrandibile === true ? '' : undefined} />
+            <div class="testo" set:html={md(b.corpo)} />
+          </div>
+        )}
+
+        {b.tipo === 'griglia' && (
+          <div class="griglia" style={`--colonne:${b.colonne ?? 3}`}>
+            {b.elementi.map((e: any) => (
+              <figure>
+                <img src={href(e.immagine)} alt={e.alt ?? ''} loading="lazy" data-ingrandibile={b.ingrandibile === true ? '' : undefined} />
+                {e.didascalia && <figcaption set:html={mdInline(e.didascalia)} />}
+              </figure>
+            ))}
+          </div>
+        )}
+
+        {b.tipo === 'embed' && b.url && (
+          <div class="embed" style={`aspect-ratio:${prop[b.proporzione ?? '16:9']}`}>
+            <iframe src={embedUrl(b.url)} loading="lazy" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" title="Contenuto incorporato"></iframe>
+          </div>
+        )}
+
+        {b.tipo === 'riga' && (
+          <div class={`riga riga--${b.allineamento_verticale ?? 'alto'}`} style={b.altezza && altezze[b.altezza] ? `min-height:${altezze[b.altezza]}` : ''}>
+            {(() => { let fine = 0; return (b.colonne ?? []).map((c: any) => {
+              const span = Math.min(12, Math.max(1, c.larghezza ?? 6));
+              let inizio = fine + (c.spazio_prima ?? 0) + 1;
+              if (inizio + span - 1 > 12) inizio = (c.spazio_prima ?? 0) + 1; // va a capo
+              fine = inizio + span - 1;
+              return (
+              <div class="colonna" style={`grid-column:${inizio} / span ${span}`}>
+                {(c.elementi ?? []).map((e: any) => {
+                  if (e.tipo === 'testo') return <div class={`el-testo el-testo--${e.stile ?? 'normale'}${e.colore ? ' el-testo--colore' : ''}`} style={stileTesto(e)} set:html={md(e.corpo)} />;
+                  if (e.tipo === 'immagine' && e.immagine) {
+                    const r = rapporto(e.proporzione);
+                    const pos = pulisci(e.posizione) || '50% 50%';
+                    const z = e.zoom && e.zoom > 100 ? e.zoom / 100 : null;
+                    const img = <img src={href(e.immagine)} alt={e.alt ?? (e.link ? (e.didascalia || 'Apri il collegamento') : '')} loading="lazy" data-ingrandibile={e.ingrandibile === true ? '' : undefined} style={r ? `aspect-ratio:${r};object-fit:cover;object-position:${pos}${z ? `;transform:scale(${z});transform-origin:${pos}` : ''}` : ''} />;
+                    return (
+                      <figure class={`el-immagine${z && r ? ' el-immagine--zoom' : ''}`}>
+                        {e.link ? <a href={e.link}>{img}</a> : img}
+                        {e.didascalia && <figcaption>{e.didascalia}</figcaption>}
+                      </figure>
+                    );
+                  }
+                  if (e.tipo === 'embed' && e.url) return <div class="el-embed" style={e.altezza ? `height:${e.altezza}px` : 'aspect-ratio:16 / 9'}><iframe src={embedUrl(e.url)} loading="lazy" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" title="Contenuto incorporato"></iframe></div>;
+                  if (e.tipo === 'pulsante' && e.testo) return <p class="el-pulsante"><a href={e.link || '#'}>{e.testo}</a></p>;
+                  if (e.tipo === 'file' && e.file) {
+                    const nome = e.file.split('/').pop() ?? '';
+                    const est = (nome.split('.').pop() ?? '').toUpperCase();
+                    const peso = e.peso ? (e.peso > 1048576 ? `${(e.peso / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(e.peso / 1024))} KB`) : '';
+                    return (
+                      <a class="el-file" href={href(e.file)} download>
+                        <span class="el-file__icona" aria-hidden="true">{est.slice(0, 4)}</span>
+                        <span class="el-file__testo">
+                          <strong>{e.titolo || nome}</strong>
+                          {e.descrizione && <span>{e.descrizione}</span>}
+                          <span class="el-file__info">{[est, peso].filter(Boolean).join(' · ')}</span>
+                        </span>
+                        <span class="el-file__scarica">Scarica <span aria-hidden="true">↓</span></span>
+                      </a>
+                    );
+                  }
+                  if (e.tipo === 'spazio') return <div style={`height:${e.altezza ?? 24}px`}></div>;
+                  return null;
+                })}
+              </div>
+              );
+            }); })()}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+})}

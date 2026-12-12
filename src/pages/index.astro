@@ -1,0 +1,6 @@
+---
+import { getEntry } from 'astro:content';
+import PaginaCatalogo from '../components/PaginaCatalogo.astro';
+const e = await getEntry('catalogo', 'home-page');
+---
+<PaginaCatalogo e={e} />

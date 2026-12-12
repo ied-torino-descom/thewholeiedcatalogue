@@ -1,0 +1,96 @@
+---
+// Home, pagine dei corsi e pagine libere.
+// Home: copertina, titolo del sito, testo introduttivo, elenco dei corsi (automatico).
+// Corso: copertina, nome, testo introduttivo, anni accademici con i loro progetti (automatico).
+import Base from '../layouts/Base.astro';
+import Blocchi from './Blocchi.astro';
+import { getCollection } from 'astro:content';
+import { albero, href } from '../lib/site';
+interface Props { e: any }
+const { e } = Astro.props;
+const home = e.id === 'home-page';
+const tipo = home ? 'home' : e.data.tipo_pagina;
+const { perId } = await albero();
+const cat = await getCollection('catalogo');
+const per = (a: any, b: any) => (a.data.ordine ?? 99) - (b.data.ordine ?? 99) || a.data.titolo.localeCompare(b.data.titolo);
+
+// home: i corsi
+const corsi = home ? cat.filter((c) => c.data.tipo_pagina === 'corso').sort(per).map((c) => ({
+  id: c.id, titolo: c.data.titolo, copertina: perId.get(`catalogo:${c.id}`)?.copertina,
+  anni: cat.filter((a) => a.data.genitore === c.id).length,
+})) : [];
+
+// corso: anni con i progetti
+let anni: { id: string; titolo: string; progetti: { id: string; titolo: string; autori: string[]; copertina?: string }[] }[] = [];
+if (tipo === 'corso') {
+  const progetti = await getCollection('progetti');
+  anni = cat.filter((a) => a.data.tipo_pagina === 'anno' && a.data.genitore === e.id).sort(per).map((a) => ({
+    id: a.id, titolo: a.data.titolo,
+    progetti: progetti.filter((p) => p.data.anno === a.id).sort(per).map((p) => ({
+      id: p.id, titolo: p.data.titolo, autori: p.data.autori ?? [], copertina: perId.get(`progetto:${p.id}`)?.copertina,
+    })),
+  }));
+}
+const titolo = home ? 'The Whole IED Catalogue' : e.data.titolo;
+const sfondo = (c?: string) => (c ? `background-image:url("${href(c)}")` : '');
+---
+<Base titolo={home ? 'Home' : e.data.titolo} tipo="catalogo" id={e.id}>
+  <div class={`pagina-catalogo pagina-catalogo--${tipo}`}>
+    {home ? (
+      <header class="eroe-home">
+        {e.data.copertina && <div class="eroe-home__img" style={sfondo(e.data.copertina)} aria-hidden="true"></div>}
+        <div class="eroe-home__testo">
+          <p class="eroe__sopra">IED Torino · Design della Comunicazione</p>
+          <h1>{titolo}</h1>
+        </div>
+      </header>
+    ) : (
+    <header class:list={['eroe', 'eroe--catalogo', { 'eroe--immagine': e.data.copertina }]} style={e.data.copertina ? `background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),url("${href(e.data.copertina)}")` : ''}>
+      <div class="eroe__testo">
+        {tipo === 'corso' && <p class="eroe__sopra">Corso</p>}
+        <h1>{titolo}</h1>
+        {e.data.sottotitolo && <p class="eroe__sotto">{e.data.sottotitolo}</p>}
+      </div>
+    </header>
+    )}
+
+    <Blocchi blocchi={e.data.blocchi} />
+
+    {home && corsi.length > 0 && (
+      <section class="indice indice--corsi" aria-labelledby="titolo-corsi">
+        <h2 id="titolo-corsi" class="indice__titolo">Corsi</h2>
+        <ul class="carte carte--corsi">
+          {corsi.map((c) => (
+            <li><a href={href(`/${c.id}/`)}>
+              <span class="carta__img" style={sfondo(c.copertina)}></span>
+              <span class="carta__titolo">{c.titolo}</span>
+              <span class="carta__info">{c.anni === 1 ? '1 anno accademico' : `${c.anni} anni accademici`}</span>
+            </a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {tipo === 'corso' && (
+      <div class="indice">
+        {anni.length === 0 && <p class="indice__vuoto">Ancora nessun anno accademico.</p>}
+        {anni.map((a) => (
+          <section class="indice__anno" id={a.id} aria-labelledby={`t-${a.id}`}>
+            <h2 class="indice__titolo" id={`t-${a.id}`}>{a.titolo}<span>{a.progetti.length === 1 ? '1 progetto' : `${a.progetti.length} progetti`}</span></h2>
+            {a.progetti.length ? (
+              <ul class="carte">
+                {a.progetti.map((p) => (
+                  <li><a href={href(`/progetti/${p.id}/`)}>
+                    <span class="carta__img" style={sfondo(p.copertina)}></span>
+                    <span class="carta__titolo">{p.titolo}</span>
+                    {p.autori.length > 0 && <span class="carta__info">{p.autori.join(', ')}</span>}
+                  </a></li>
+                ))}
+              </ul>
+            ) : <p class="indice__vuoto">I progetti di quest'anno arriveranno presto.</p>}
+          </section>
+        ))}
+      </div>
+    )}
+  </div>
+</Base>

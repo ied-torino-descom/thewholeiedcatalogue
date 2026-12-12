@@ -1,0 +1,94 @@
+{
+  "font": {
+    "Antarctica": "'Antarctica', 'Archivo', system-ui, sans-serif",
+    "Archivo": "'Archivo', system-ui, sans-serif",
+    "DM Sans": "'DM Sans', system-ui, sans-serif",
+    "Unbounded": "'Unbounded', system-ui, sans-serif",
+    "Inter": "'Inter', system-ui, sans-serif",
+    "Space Grotesk": "'Space Grotesk', system-ui, sans-serif",
+    "Syne": "'Syne', system-ui, sans-serif",
+    "Archivo Black": "'Archivo Black', system-ui, sans-serif",
+    "Fraunces": "'Fraunces', Georgia, serif",
+    "Playfair Display": "'Playfair Display', Georgia, serif",
+    "Instrument Serif": "'Instrument Serif', Georgia, serif",
+    "IBM Plex Mono": "'IBM Plex Mono', ui-monospace, monospace",
+    "Montserrat": "'Montserrat', system-ui, sans-serif",
+    "EB Garamond": "'EB Garamond', Georgia, serif",
+    "Helvetica Neue": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+    "Arial": "Arial, Helvetica, sans-serif"
+  },
+  "preset": {
+    "catalogo": {
+      "nome": "IED (predefinito)",
+      "font_titoli": "Antarctica",
+      "font_testo": "Antarctica",
+      "sfondo": "#ffffff",
+      "testo": "#000000",
+      "accento": "#e30613",
+      "tenue": "#ffccff",
+      "testo_su_accento": "#ffffff"
+    },
+    "ied-giallo": {
+      "nome": "IED Giallo",
+      "font_titoli": "Antarctica",
+      "font_testo": "Antarctica",
+      "sfondo": "#ffffff",
+      "testo": "#000000",
+      "accento": "#e30613",
+      "tenue": "#ffff96",
+      "testo_su_accento": "#ffff96"
+    },
+    "ied-nero": {
+      "nome": "IED Nero",
+      "font_titoli": "Antarctica",
+      "font_testo": "Antarctica",
+      "sfondo": "#141414",
+      "testo": "#ffffff",
+      "accento": "#e30613",
+      "tenue": "#2a2a2a",
+      "testo_su_accento": "#ffffff"
+    },
+    "editoriale": {
+      "nome": "Editoriale",
+      "font_titoli": "Fraunces",
+      "font_testo": "Inter",
+      "sfondo": "#f4efe6",
+      "testo": "#1d1b18",
+      "accento": "#2f4b3a",
+      "tenue": "#e6dccb",
+      "testo_su_accento": "#f4efe6"
+    },
+    "tech": {
+      "nome": "Tech",
+      "font_titoli": "Space Grotesk",
+      "font_testo": "IBM Plex Mono",
+      "sfondo": "#0d0f12",
+      "testo": "#e8edf2",
+      "accento": "#5cf2a7",
+      "tenue": "#1a1f26",
+      "testo_su_accento": "#0d0f12"
+    },
+    "brutalista": {
+      "nome": "Brutalista",
+      "font_titoli": "Archivo Black",
+      "font_testo": "Space Grotesk",
+      "sfondo": "#ffffff",
+      "testo": "#000000",
+      "accento": "#2b2bff",
+      "tenue": "#ffff3c",
+      "testo_su_accento": "#ffffff",
+      "maiuscolo_titoli": true
+    },
+    "morbido": {
+      "nome": "Morbido",
+      "font_titoli": "Syne",
+      "font_testo": "DM Sans",
+      "sfondo": "#fbf7ff",
+      "testo": "#2a2140",
+      "accento": "#8a5cf6",
+      "tenue": "#efe6ff",
+      "testo_su_accento": "#ffffff",
+      "raggio": "18px"
+    }
+  }
+}

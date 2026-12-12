@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+_import/
+_import.tgz
+
+# indirizzi email di chi può accedere al CMS: non vanno mai nel repository
+.accessi/
+public/editor-tela/
