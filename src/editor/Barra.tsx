@@ -1,6 +1,15 @@
 // Barra in alto e pezzi comuni delle schermate del CMS (stesso aspetto della barra di Puck)
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { t, lingua, cambiaLingua } from './lingua';
+import { ONLINE, chiEntra, type Io } from './api';
+
+// online: chi è entrato e il pulsante per uscire
+export function Uscita() {
+  const [io, setIo] = useState<Io | null>(null);
+  useEffect(() => { if (ONLINE) chiEntra().then(setIo); }, []);
+  if (!ONLINE || !io?.email) return null;
+  return <a className="barra__esci" href="/auth/logout" title={io.email}>{t('Esci')}</a>;
+}
 
 // selettore ITA / EN, uguale in tutte le schermate e nell'editor
 export function SceltaLingua() {
@@ -20,7 +29,7 @@ export function Barra({ indietro, titolo, sotto, azioni }: { indietro?: { href: 
         {indietro && <a className="barra__indietro" href={indietro.href}>← {indietro.testo}</a>}
       </div>
       <div className="barra__titolo"><strong>{titolo}</strong>{sotto && <span>{sotto}</span>}</div>
-      <div className="barra__azioni">{azioni}<SceltaLingua /></div>
+      <div className="barra__azioni">{azioni}<SceltaLingua /><Uscita /></div>
     </header>
   );
 }

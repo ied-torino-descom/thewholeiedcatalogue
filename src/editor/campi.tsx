@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createUsePuck, FieldLabel } from '@puckeditor/core';
 import { t } from './lingua';
+import { carica as caricaFile, elencoMedia } from './api';
 
 const usePuck = createUsePuck();
 
@@ -136,10 +137,7 @@ export function campoPunto(label: string) {
 
 // ---------------- immagine: anteprima, libreria del progetto, caricamento
 async function carica(file: File): Promise<string> {
-  const r = await fetch(`/api/editor/carica.json?p=${encodeURIComponent(contesto.progetto)}&nome=${encodeURIComponent(file.name)}`, { method: 'POST', body: file });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.errore);
-  return j.percorso;
+  return (await caricaFile(file, contesto.progetto)).percorso;
 }
 
 function Libreria({ onScegli, onChiudi }: { onScegli: (p: string) => void; onChiudi: () => void }) {
@@ -147,7 +145,7 @@ function Libreria({ onScegli, onChiudi }: { onScegli: (p: string) => void; onChi
   const [stato, setStato] = useState('');
   const inp = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    fetch(`/api/editor/media.json?p=${encodeURIComponent(contesto.progetto)}`).then((r) => r.json()).then(setElenco).catch(() => setElenco([]));
+    elencoMedia(contesto.progetto).then(setElenco).catch(() => setElenco([]));
   }, []);
   const conFile = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -217,8 +215,7 @@ export function campoAllegato(label: string) {
         if (f.size > 20 * 1048576) { setStato(t('Il file pesa {p}: il massimo è 20 MB', { p: pesoLeggibile(f.size) })); return; }
         setStato(t('Caricamento…'));
         try {
-          const r = await fetch(`/api/editor/carica.json?uso=file&p=${encodeURIComponent(contesto.progetto)}&nome=${encodeURIComponent(f.name)}`, { method: 'POST', body: f });
-          const j = await r.json(); if (!r.ok) throw new Error(j.errore);
+          const j = await caricaFile(f, contesto.progetto, 'file');
           onChange({ file: j.percorso, peso: j.peso }); setStato('');
         } catch (e: any) { setStato(`${t('Errore')}: ${e.message}`); }
       };

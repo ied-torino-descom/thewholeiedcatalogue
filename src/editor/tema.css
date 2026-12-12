@@ -179,3 +179,15 @@
 .cms .gruppo { border-bottom: 1px solid var(--cms-bordo); }
 .cms .gruppo summary { display: flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; font-weight: 500; }
 @media (max-width: 1100px) { .cms .due-colonne--larga { grid-template-columns: 1fr; } }
+
+/* online: uscita e pubblicazione */
+.cms .barra__esci { font-size: 13px; color: var(--cms-testo-tenue, #666); text-decoration: none; padding: 6px 4px; }
+.cms .barra__esci:hover { color: var(--cms-rosso); text-decoration: underline; }
+.cms .pubblica h2 { margin-top: 0; }
+.cms .pubblica__stato { padding-left: 18px; position: relative; font-weight: 500; }
+.cms .pubblica__stato::before { content: ''; position: absolute; left: 0; top: .45em; width: 10px; height: 10px; border-radius: 50%; background: #bbb; }
+.cms .pubblica--ok::before { background: #1a8f3c; }
+.cms .pubblica--corso::before { background: #e8a200; animation: pubblica-pulsa 1.2s ease-in-out infinite; }
+.cms .pubblica--errore::before { background: var(--cms-rosso); }
+@keyframes pubblica-pulsa { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .cms .pubblica--corso::before { animation: none; } }

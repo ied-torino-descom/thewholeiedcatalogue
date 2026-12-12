@@ -1,0 +1,32 @@
+# Costruisce il sito e lo pubblica su Cloudflare.
+# Parte da solo a ogni modifica di main (anche quelle che arrivano dall'editor online, ogni 2 minuti al massimo)
+# e subito quando un admin preme "Pubblica ora" (workflow_dispatch).
+# Su un repository pubblico GitHub Actions è gratuito e senza limiti di minuti.
+name: Pubblica
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+# Una pubblicazione alla volta. Se ne arrivano altre mentre una è in corso, resta in coda solo l'ultima.
+# "Pubblica ora" invece interrompe quella in corso e parte subito.
+concurrency:
+  group: pubblica
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env:
+          PUBLIC_EDITOR_ONLINE: '1'
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

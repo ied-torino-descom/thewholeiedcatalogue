@@ -9,24 +9,42 @@ Una volta sola, circa un'ora di lavoro.
    Il ramo principale si chiama `main`.
 3. La cartella `.accessi/` (indirizzi email) non viene mai caricata: è esclusa da `.gitignore`.
 
-## 2. Pubblicazione su Cloudflare
+## 2. Pubblicazione
 
-Cloudflare → *Workers & Pages* → *Create* → *Import a repository* → scegli il repository.
-- Build command: `npm run build`
-- Deploy command: `npx wrangler deploy` (legge `wrangler.jsonc`)
+Il sito lo costruisce **GitHub Actions** (`.github/workflows/pubblica.yml`, gratuito sui repository pubblici)
+e lo mette online su **Cloudflare** con `npx wrangler deploy` (legge `wrangler.jsonc`).
+Parte da solo a ogni modifica di `main` e quando un admin preme *Pubblica ora* nell'Area docenti.
+Una pubblicazione alla volta: se ne arrivano altre nel frattempo, resta in coda solo l'ultima.
 
-A ogni modifica su `main` il sito si ricostruisce da solo. Indirizzo iniziale: `thewholeiedcatalogue.<account>.workers.dev`;
-un dominio proprio si aggiunge dopo (*Settings → Domains & Routes*). Quando c'è il dominio, aggiornalo in `astro.config.mjs` (`site`).
-Limiti del piano gratuito: 20.000 file, 25 MB per file.
+Segreti del repository (GitHub → Settings → Secrets and variables → Actions):
+- `CLOUDFLARE_API_TOKEN`: token Cloudflare con il modello *Edit Cloudflare Workers*
+- `CLOUDFLARE_ACCOUNT_ID`: l'ID dell'account Cloudflare
 
-Finché l'editor online non è attivo, il sito pubblicato non mostra *Accedi / Modifica* e `/editor/` dice che arriva presto.
-Si attiva con la variabile `PUBLIC_EDITOR_ONLINE=1` nelle impostazioni di build.
+La costruzione automatica di Cloudflare (Workers Builds) va **scollegata**, altrimenti il sito si costruisce due volte.
 
-## 3. Accesso con Google (da fare)
+## 3. Editor online e accesso con Google
 
-L'editor online salverà su GitHub tramite un piccolo servizio su Cloudflare Workers con login Google:
-studenti `@ied.edu`, docenti `@faculty.ied.edu`. Chi può entrare si decide dall'Area docenti (Accessi).
-Servono un account GitHub (organizzazione), uno Cloudflare e un progetto Google Cloud per il login.
+Il servizio online è in `worker/`:
+- `index.mjs`: accesso con Google (cookie firmato, 7 giorni), richieste dell'editor
+- `catalogo.mjs`: la "sala d'attesa" (Durable Object): elenco accessi privato, salvataggi in attesa,
+  un commit su GitHub ogni 2 minuti con le modifiche di tutti, *Pubblica ora*
+- `github.mjs`: lettura dei contenuti e commit (GraphQL)
+
+Le operazioni sulle pagine girano nel browser (`src/editor/online.ts`); il servizio controlla chi può cambiare cosa
+(`integrations/regole.mjs`): studenti → pagine dei progetti e file caricati; docenti → anche corsi, anni e pagine del sito.
+
+Su Cloudflare (Worker → Settings → Variables and secrets), tipo **Secret**:
+- `GOOGLE_CLIENT_SECRET`: dal client OAuth di Google Cloud
+- `GITHUB_TOKEN`: token *fine-grained* solo per questo repository, permessi *Contents: read and write* e *Actions: read and write*
+- `SESSION_SECRET`: una frase lunga a caso (firma i cookie di accesso)
+
+In `wrangler.jsonc` (non segreti): `GOOGLE_CLIENT_ID`, `ADMIN` (il primo admin), `GITHUB_REPO`.
+Google Cloud: client OAuth di tipo *Web application*, redirect `https://<dominio>/auth/callback`.
+
+Il token GitHub scade (al massimo dopo un anno): quando scade l'editor non salva più. Si rinnova su GitHub e si incolla di nuovo su Cloudflare.
+
+Prove sul computer: `npm run build` con `PUBLIC_EDITOR_ONLINE=1`, poi `npx wrangler dev` con un file `.dev.vars`
+(escluso dal repository) che contiene `PROVE_LOCALI=1` e gli altri valori: `/auth/prova?email=...` entra senza Google, solo su localhost.
 
 ## 4. Ruoli
 

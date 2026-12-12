@@ -7,4 +7,7 @@ _import.tgz
 
 # indirizzi email di chi può accedere al CMS: non vanno mai nel repository
 .accessi/
+# segreti per le prove del servizio online sul computer (wrangler dev)
+.dev.vars
+.wrangler/
 public/editor-tela/

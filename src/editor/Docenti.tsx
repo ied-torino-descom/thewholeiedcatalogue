@@ -1,9 +1,9 @@
 // Area docenti: corsi, anni, ordine dei progetti, pagine del sito e (solo admin) accessi
 import { useEffect, useState } from 'react';
-import { chiedi, vai, chiEntra, type Io } from './api';
+import { chiedi, vai, chiEntra, ONLINE, type Io } from './api';
 import { Barra, Schermata, Aggiungi, NomeModificabile } from './Barra';
 import { useRiordina } from './trascina';
-import { t } from './lingua';
+import { t, lingua } from './lingua';
 
 type Prog = { id: string; titolo: string; nascosta?: boolean };
 type Anno = { id: string; titolo: string; progetti: Prog[] };
@@ -244,6 +244,49 @@ function Accessi({ anni }: { anni: DoveAnno[] }) {
   );
 }
 
+// online: stato della pubblicazione del sito e (solo admin) "Pubblica ora"
+type StatoPubblicazione = {
+  inAttesa: number; prossimoInvio: number | null; ultimoInvio: number | null;
+  pubblicazione: { stato: string; esito: string | null; iniziata: string; aggiornata: string; indirizzo: string } | null;
+};
+const ora = (d: string | number) => new Date(d).toLocaleString(lingua === 'en' ? 'en-GB' : 'it-IT', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
+
+function Pubblicazione({ admin }: { admin: boolean }) {
+  const [s, setS] = useState<StatoPubblicazione | null>(null);
+  const [avviata, setAvviata] = useState(0);
+  const [errore, setErrore] = useState('');
+  const aggiorna = () => chiedi<StatoPubblicazione>('stato').then((x) => { setS(x); setErrore(''); }).catch((e) => setErrore(e.message));
+  const p = s?.pubblicazione;
+  const inCorso = !!p && p.stato !== 'completed';
+  // mentre si pubblica controlliamo ogni 5 secondi, altrimenti ogni 30
+  useEffect(() => { aggiorna(); }, []);
+  useEffect(() => {
+    const attesa = inCorso || (avviata && Date.now() - avviata < 60000) ? 5000 : 30000;
+    const x = setTimeout(aggiorna, attesa);
+    return () => clearTimeout(x);
+  }, [s, avviata]);
+  let testo = t('Controllo lo stato…'), classe = '';
+  if (p && inCorso) { testo = t('Pubblicazione in corso (iniziata alle {o}): il sito sarà aggiornato tra un paio di minuti', { o: ora(p.iniziata) }); classe = 'pubblica--corso'; }
+  else if (avviata && Date.now() - avviata < 60000) { testo = t('Pubblicazione avviata, sta per partire…'); classe = 'pubblica--corso'; }
+  else if (p?.esito === 'success') { testo = t('Sito aggiornato alle {o}', { o: ora(p.aggiornata) }); classe = 'pubblica--ok'; }
+  else if (p && p.esito !== 'cancelled') { testo = t('L\'ultima pubblicazione non è riuscita ({o})', { o: ora(p.aggiornata) }); classe = 'pubblica--errore'; }
+  else if (p) { testo = t('Sito aggiornato'); classe = 'pubblica--ok'; }
+  return (
+    <div className="riquadro pubblica">
+      <h2>{t('Pubblicazione')}</h2>
+      <p className={`pubblica__stato ${classe}`} role="status">{testo}{classe === 'pubblica--errore' && p && <> · <a href={p.indirizzo} target="_blank" rel="noopener">{t('dettagli')}</a></>}</p>
+      {s && <p className="tenue">{s.inAttesa
+        ? t('{n} modifiche in attesa: vanno sul sito da sole entro pochi minuti.', { n: s.inAttesa })
+        : t('Nessuna modifica in attesa.')}</p>}
+      {admin && <button type="button" className="bottone bottone--pieno" disabled={inCorso && !!p && p.stato === 'queued'} onClick={async () => {
+        try { await chiedi('pubblica', {}); setAvviata(Date.now()); aggiorna(); } catch (e: any) { alert(e.message); }
+      }}>{t('Pubblica ora')}</button>}
+      {admin && <p className="tenue">{t('Manda subito sul sito tutte le modifiche, senza aspettare. Serve per le correzioni dell\'ultimo minuto: in circa due minuti il sito è aggiornato.')}</p>}
+      {errore && <p className="errore">{errore}</p>}
+    </div>
+  );
+}
+
 export default function Docenti() {
   const [corsi, setCorsi] = useState<Corso[] | null>(null);
   const [pagine, setPagine] = useState<Pagina[]>([]);
@@ -292,6 +335,7 @@ export default function Docenti() {
             </div>
           </section>
           <aside>
+            {ONLINE && io && io.ruolo !== 'studente' && <Pubblicazione admin={io.ruolo === 'admin'} />}
             <PagineSito pagine={pagine} ricarica={carica} />
             {io?.ruolo === 'admin' && corsi && <Accessi anni={anni} />}
           </aside>

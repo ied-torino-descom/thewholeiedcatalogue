@@ -1,6 +1,6 @@
 // Schermata di un progetto: struttura delle pagine (trascina per ordinare e annidare) e impostazioni
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { chiedi, creaPagina, vai } from './api';
+import { chiedi, creaPagina, vai, carica, ONLINE } from './api';
 import { Barra, Schermata, Aggiungi } from './Barra';
 import Stile from './Stile';
 import { t } from './lingua';
@@ -165,13 +165,12 @@ export default function Progetto({ id }: { id: string }) {
                   <button type="button" className="bottone" onClick={() => fileAnteprima.current?.click()}>{caricaAnteprima || (imp.anteprima ? t('Sostituisci') : t('Carica immagine'))}</button>
                   {imp.anteprima && <button type="button" className="bottone" onClick={() => setImp({ ...imp, anteprima: '' })}>{t('Togli')}</button>}
                 </div>
-                <span className="tenue" style={{ fontSize: 12 }}>{t('Viene ritagliata da sola a 800 × 700 tenendo la parte più interessante.')}</span>
+                <span className="tenue" style={{ fontSize: 12 }}>{ONLINE ? t('Viene ritagliata da sola a 800 × 700, tenendo il centro.') : t('Viene ritagliata da sola a 800 × 700 tenendo la parte più interessante.')}</span>
                 <input ref={fileAnteprima} type="file" accept="image/*" hidden onChange={async (e) => {
                   const f = e.target.files?.[0]; if (!f) return;
                   setCaricaAnteprima(t('Caricamento…'));
                   try {
-                    const r = await fetch(`/api/editor/carica.json?uso=anteprima&p=${encodeURIComponent(id)}&nome=${encodeURIComponent(f.name)}`, { method: 'POST', body: f });
-                    const j = await r.json(); if (!r.ok) throw new Error(j.errore);
+                    const j = await carica(f, id, 'anteprima');
                     setImp({ ...imp, anteprima: j.percorso }); setStato(t('Anteprima caricata: ricordati di salvare'));
                   } catch (x: any) { alert(x.message); } finally { setCaricaAnteprima(''); e.target.value = ''; }
                 }} />

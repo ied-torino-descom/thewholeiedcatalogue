@@ -1,10 +1,24 @@
-// Pubblicazione su Cloudflare (Workers, solo file statici): il sito è la cartella dist
-// creata da `npm run build`. Cloudflare la ricostruisce a ogni modifica su GitHub.
+// Pubblicazione su Cloudflare.
+// - il sito: i file della cartella dist, creati da `npm run build` (li serve Cloudflare da solo)
+// - il servizio dell'editor online: worker/index.mjs (accesso con Google, salvataggi)
+// La pubblicazione la fa GitHub (.github/workflows/pubblica.yml) con `npx wrangler deploy`.
 {
   "name": "thewholeiedcatalogue",
-  "compatibility_date": "2026-12-12",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CATALOGO", "class_name": "Catalogo" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Catalogo"] }],
+  "vars": {
+    "GITHUB_REPO": "ied-torino-descom/thewholeiedcatalogue",
+    "GITHUB_BRANCH": "main",
+    "ADMIN": "d.gui@faculty.ied.edu",
+    "GOOGLE_CLIENT_ID": "754815032837-n9o6t4b8jtluts0j69hrf1qiv6q8pg3g.apps.googleusercontent.com"
   }
+  // Segreti (si impostano su Cloudflare, non qui): GOOGLE_CLIENT_SECRET, GITHUB_TOKEN, SESSION_SECRET
 }

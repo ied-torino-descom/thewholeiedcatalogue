@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from 'react';
 import dati from '../lib/identita-dati.json';
 import { cssIdentita } from '../lib/identita';
-import { chiedi } from './api';
+import { chiedi, carica } from './api';
 import { contrasto } from './campi';
 import { t } from './lingua';
 
@@ -53,9 +53,7 @@ function FontFile({ etichetta, valore, progetto, cambia }: { etichetta: string; 
         const f = e.target.files?.[0]; if (!f) return;
         setAttesa(true);
         try {
-          const r = await fetch(`/api/editor/carica.json?p=${encodeURIComponent(progetto)}&nome=${encodeURIComponent(f.name)}`, { method: 'POST', body: f });
-          const j = await r.json(); if (!r.ok) throw new Error(j.errore);
-          cambia(j.percorso);
+          cambia((await carica(f, progetto)).percorso);
         } catch (x: any) { alert(x.message); } finally { setAttesa(false); e.target.value = ''; }
       }} />
     </div>
