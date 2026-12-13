@@ -118,4 +118,10 @@ blocchi:
       corpo: HMW
       allineamento: centro
     spazio_prima: 10
+anteprima: /media/sisence/anteprima/screenshot-2026-12-13-at-10-59-41.webp
+autori:
+- Marco Buschiazzo
+- Matilde Fortunato
+- Stefano Giraud
+- Pietro Rossi
 ---

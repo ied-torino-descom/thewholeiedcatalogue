@@ -1,6 +1,8 @@
 ---
 titolo: JOYN
-titolo_esteso: "**E tu che fai?** \n**J** **o** **yn.**"
+titolo_esteso: "**E tu che fai?**\ 
+
+  **J** **o** **yn.**"
 copertina: /media/joyn/f30f3ca99831d4e6335449ace28cbcf2.webp
 ordine: 3
 anno: progettazione-multimediale-2025-26
@@ -24,7 +26,9 @@ blocchi:
     elementi:
     - tipo: testo
       stile: titolo-xl
-      corpo: "E tu che fai? \n<span style=\"color:#ffc800\">J</span><span style=\"color:#9b88ff\">o</span><span style=\"color:#ffc800\">yn.</span>"
+      corpo: "E tu che fai?\ 
+
+        <span style=\"color:#ffc800\">J</span><span style=\"color:#9b88ff\">o</span><span style=\"color:#ffc800\">yn.</span>"
       font: Montserrat
       colore: '#fff9ea'
       allineamento: centro
@@ -40,7 +44,9 @@ blocchi:
     elementi:
     - tipo: testo
       stile: normale
-      corpo: "Joyn è un’**app di gamification** che trasforma la scoperta del territorio in un’**avventura condivisa**.  \nAttraverso **challenge mensili**, **JoyCoins** e **proposte co-create** dagli utenti, incentiva la partecipazione attiva alla vita locale. L’integrazione con totem fisici e QR code crea un ponte tra digitale e comunità, valorizzando **esperienze**, **luoghi** e **cultura del territorio** con un linguaggio visivo minimale e riconoscibile."
+      corpo: "Joyn è un’**app di gamification** che trasforma la scoperta del territorio in un’**avventura condivisa**. \ 
+
+        Attraverso **challenge mensili**, **JoyCoins** e **proposte co-create** dagli utenti, incentiva la partecipazione attiva alla vita locale. L’integrazione con totem fisici e QR code crea un ponte tra digitale e comunità, valorizzando **esperienze**, **luoghi** e **cultura del territorio** con un linguaggio visivo minimale e riconoscibile."
       font: Montserrat
       colore: '#000000'
 - tipo: riga
@@ -52,4 +58,10 @@ blocchi:
       corpo: Domanda Progettuale
       allineamento: centro
     spazio_prima: 3
+anteprima: /media/joyn/anteprima/joyn.webp
+autori:
+- Paolo Convertini
+- Alessandro Gobetto
+- Andrea Mulatero
+- Virginia Preve
 ---
