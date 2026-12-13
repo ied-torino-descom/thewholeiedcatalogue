@@ -59,7 +59,9 @@ blocchi:
       colore: '#3e3e3e'
     - tipo: testo
       stile: normale
-      corpo: "Outbeat is a **route-tracking application** that allows users to create a **personalized itinerary** or choose routes already explored by other users with similar interests. Each route can be adapted based on the mode of experience and individual points of interest, such as art, food, flora, fauna, and more.  \nDuring the experience of exploring the village and its surrounding area, the app activates a **process of data sonification:** the user’s biometric data is collected and **transformed into a unique, personal audio track.** This track becomes a memory of the lived experience, a way to preserve emotions and relive them over time, because, **what better than music can bring you back to your most meaningful moments!**"
+      corpo: "Outbeat is a **route-tracking application** that allows users to create a **personalized itinerary** or choose routes already explored by other users with similar interests. Each route can be adapted based on the mode of experience and individual points of interest, such as art, food, flora, fauna, and more. \ 
+
+        During the experience of exploring the village and its surrounding area, the app activates a **process of data sonification:** the user’s biometric data is collected and **transformed into a unique, personal audio track.** This track becomes a memory of the lived experience, a way to preserve emotions and relive them over time, because, **what better than music can bring you back to your most meaningful moments!**"
       font: Inter
       colore: '#3e3e3e'
 - tipo: riga
@@ -98,7 +100,7 @@ blocchi:
       posizione: 11% 37%
     - tipo: testo
       stile: normale
-      corpo: "Beatrice  \nCampo Bagattin"
+      corpo: "Beatrice \ \nCampo Bagattin"
       font: Inter
       colore: '#ebedd5'
       allineamento: centro
@@ -149,7 +151,11 @@ blocchi:
       allineamento: centro
     - tipo: testo
       stile: medio
-      corpo: "INTRO • BRAINSTORMING **•** HMW **•** PROJECT FOCUSING **•** BENCHMARK  \nINFORMATION ARCHITECTURE **•** WIREFRAME STORYBOARD **•** DESIGN SYSTEM  \nEMBLED PROTOTYPE **•** FINAL REFLECTION • TEAMWORK"
+      corpo: "INTRO • BRAINSTORMING **•** HMW **•** PROJECT FOCUSING **•** BENCHMARK \ 
+
+        INFORMATION ARCHITECTURE **•** WIREFRAME STORYBOARD **•** DESIGN SYSTEM \ 
+
+        EMBLED PROTOTYPE **•** FINAL REFLECTION • TEAMWORK"
       font: Inter
       colore: '#3e3e3e'
       allineamento: centro
@@ -161,4 +167,11 @@ blocchi:
       stile: normale
       corpo: CLICK HERE AND START YOUR ROUTE!
       allineamento: centro
+anteprima: /media/outbeat/anteprima/927623c6ee07cee75745228f19e1393f.webp
+autori:
+- Andrea Ramunno
+- Beatrice Campo Bagattin
+- Chiara Giai Gischia
+- Rebecca Cerrato
+- Viola Perera
 ---
