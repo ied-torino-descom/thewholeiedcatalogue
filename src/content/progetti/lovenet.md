@@ -120,4 +120,9 @@ blocchi:
       corpo: "[Brainstorming](/progetti/lovenet/2brainstorming/) // [Personas](/progetti/lovenet/2personas/) // [Ricerca Qualitativa](/progetti/lovenet/2ricerca-qualitativa/) // [Ricerca Quantitativa](/progetti/lovenet/2ricerca-quantitativa/) // [Analisi e insight](/progetti/lovenet/2analisi-e-insight/) // [Concept](/progetti/lovenet/2concept/) // [Prototipo e Test](/progetti/lovenet/2prototipo-e-test/) // [Riflessione finale](/progetti/lovenet/2riflessione-finale/) // [Teamwork](/progetti/lovenet/2teamwork/)"
       colore: "#1c1c1c"
       allineamento: centro
+autori:
+- Aurora Eduardo
+- Caterina Stanchi
+- Sara Loi
+- Filippo Tedeschi
 ---

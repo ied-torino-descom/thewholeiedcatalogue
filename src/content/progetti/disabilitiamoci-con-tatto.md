@@ -111,4 +111,8 @@ blocchi:
       corpo: '[Brainstorming](/progetti/disabilitiamoci-con-tatto/dt-brainstorming/) <span style="color:#000000">//</span> [Personas](/progetti/disabilitiamoci-con-tatto/dt-personas/) <span style="color:#000000">//</span> [Ricerca qualitativa](/progetti/disabilitiamoci-con-tatto/dt-ricerca-qualitativa/) <span style="color:#000000">//</span> [Ricerca quantitativa](/progetti/disabilitiamoci-con-tatto/dt-ricerca-quantitativa/) <span style="color:#000000">//</span> [Analisi e insight](/progetti/disabilitiamoci-con-tatto/dt-analisi-e-insight/) <span style="color:#000000">//</span> [Concept](/progetti/disabilitiamoci-con-tatto/dt-concept/) <span style="color:#000000">//</span> [Prototipo e test](/progetti/disabilitiamoci-con-tatto/dt-prototipo-e-test/) <span style="color:#000000">//</span> [Riflessione finale](/progetti/disabilitiamoci-con-tatto/dt-riflessione-finale/) // [Teamwork](/progetti/disabilitiamoci-con-tatto/dt-teamwork/)'
       colore: "#ff0000"
       allineamento: centro
+autori:
+- Benedetta Bruna
+- Gaia Roveglia
+- Elene Tola Bosio
 ---

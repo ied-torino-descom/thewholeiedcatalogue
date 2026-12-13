@@ -114,4 +114,9 @@ blocchi:
       corpo: "[Brainstorming](/progetti/nonni-in-azione/1-na-brainstorming/)//[Personas](/progetti/nonni-in-azione/2-na-personas/) //[Ricerca qualitativa](/progetti/nonni-in-azione/3-na-ricerca-qualitativa/)//[Ricerca quantitativa](/progetti/nonni-in-azione/4-na-ricerca-quantitativa/)//[Analisi e insight](/progetti/nonni-in-azione/5-na-analisi-e-insight/)//[Concept](/progetti/nonni-in-azione/6-na-concept/)//[Prototipo e test](/progetti/nonni-in-azione/7-na-prototipo-e-test/)//[Riflessione finale](/progetti/nonni-in-azione/8-na-riflessione-finale/)//[Teamwork](/progetti/nonni-in-azione/9-na-team-work/)"
       colore: "#ff0000"
       allineamento: centro
+autori:
+- Virginia Soffietti
+- Elena Manzin
+- Diego Rossi
+- Andrea Gili
 ---
