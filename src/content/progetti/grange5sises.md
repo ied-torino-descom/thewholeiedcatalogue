@@ -67,4 +67,10 @@ blocchi:
       corpo: "Il viaggio di GRANGE5ISES si riflette anche nel suo logo, che fonde visivamente la \"<span style=\"color:#9cb693\">**G**</span>\" di Grangesises con il numero <span style=\"color:#9cb693\">**5**</span>. Questo segno grafico non è solo un marchio, ma la sintesi visiva dell'intera mostra: l'unione profonda tra l'<span style=\"color:#9cb693\">**identità del borgo**</span> riqualificato e la riscoperta dei <span style=\"color:#9cb693\">**cinque sensi**</span>."
       font: Montserrat
       colore: "#000000"
+autori:
+- Eugenio Cantagalli
+- Filippo Caselli
+- Francesca Cavallari
+- Gaia Rainero
+- Tommaso Pelaratti
 ---

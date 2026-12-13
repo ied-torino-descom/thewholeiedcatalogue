@@ -129,4 +129,11 @@ blocchi:
       corpo: Visualizza progetto
       allineamento: centro
     spazio_prima: 4
+anteprima: /media/randa/anteprima/screenshot-2026-12-13-at-11-01-47.webp
+autori:
+- Bauducco Arianna
+- Peronace Alessia
+- Ravizza Aurora
+- Mattio Gabriele
+- Merlin Emma
 ---
