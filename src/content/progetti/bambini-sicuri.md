@@ -111,4 +111,9 @@ blocchi:
       corpo: "[Brainstorming](/progetti/bambini-sicuri/4brainstorming/) // [Personas](/progetti/bambini-sicuri/4personas/) // [Ricerca Qualitativa](/progetti/bambini-sicuri/4ricercaqualitativa/) // [Ricerca Quantitativa](/progetti/bambini-sicuri/4ricercaquantitativa/) // [Analisi e insight](/progetti/bambini-sicuri/4analisiinsight/) // [Concept](/progetti/bambini-sicuri/4concept/) // [Prototipo e Test](/progetti/bambini-sicuri/4prototipotest/) // [Riflessione finale](/progetti/bambini-sicuri/4riflessione/) // [Teamwork](/progetti/bambini-sicuri/4teamwork/)"
       colore: "#ff3232"
       allineamento: centro
+autori:
+- Federico Martinelli
+- Olivia Muratore
+- Matteo Balmas
+- Riccardo Moggio
 ---

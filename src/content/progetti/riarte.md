@@ -132,4 +132,9 @@ blocchi:
       font: Unbounded
       colore: "#ff0000"
       allineamento: centro
+autori:
+- Divià Umberto
+- Filiberti Micool
+- Perona Giacomo
+- Risso Matteo
 ---
