@@ -91,6 +91,7 @@ export async function chiediOnline(nome: string, dati: any, query: string): Prom
     case 'nuovo-corso': return esegui((op) => op.nuovoCorso(b));
     case 'nuovo-anno': return esegui((op) => op.nuovoAnno(b));
     case 'rinomina': await esegui((op) => op.rinomina(b.c, b.id, b.titolo)); return { ok: true };
+    case 'abstract': await esegui((op) => op.abstract(b.id, b.testo)); return { ok: true };
     case 'riordina': await esegui((op) => op.riordina(b.c, b.ids, b.da)); return { ok: true };
     case 'nuova-pagina-libera': return esegui((op) => op.nuovaPaginaLibera(b));
     case 'progetti-ordine': await esegui((op) => op.riordina('progetti', b.ids)); return { ok: true };

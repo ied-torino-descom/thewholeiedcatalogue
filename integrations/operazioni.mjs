@@ -79,7 +79,7 @@ export function creaOperazioni(archivio) {
     const corsi = cat.filter((c) => c.tipo_pagina === 'corso').sort(perOrdine).map((c) => ({
       id: c.id, titolo: c.titolo, ordine: c.ordine, copertina: c.copertina,
       anni: cat.filter((a) => a.tipo_pagina === 'anno' && a.genitore === c.id).sort(perOrdine).map((a) => ({
-        id: a.id, titolo: a.titolo, ordine: a.ordine,
+        id: a.id, titolo: a.titolo, ordine: a.ordine, abstract: a.abstract ?? '',
         progetti: prog.filter((p) => p.anno === a.id).sort(perOrdine)
           .map((p) => ({ id: p.id, titolo: p.titolo, copertina: p.anteprima ?? p.copertina, autori: p.autori ?? [], pagine: nFasi[p.id] ?? 0, nascosta: !!p.nascosta_menu })),
       })),
@@ -263,6 +263,16 @@ export function creaOperazioni(archivio) {
     await scrivi(p);
   }
 
+  // abstract di un anno accademico: sintesi del brief, sotto l'anno nella pagina del corso
+  async function abstract(id, testo) {
+    testo = String(testo ?? '').replace(/\r\n/g, '\n').trim();
+    if (testo.length > 1500) throw new Error('L\'abstract è troppo lungo: al massimo 1500 caratteri');
+    const p = await leggi('catalogo', id);
+    if (p.doc.get('tipo_pagina') !== 'anno') throw new Error('L\'abstract si mette solo negli anni');
+    if (testo) p.doc.set('abstract', testo); else p.doc.delete('abstract');
+    await scrivi(p);
+  }
+
   // ordine di corsi, anni o progetti: elenco di id nell'ordine voluto
   async function riordina(col, ids, da = 1) {
     let n = da;
@@ -273,5 +283,5 @@ export function creaOperazioni(archivio) {
     }
   }
 
-  return { catalogo, progetto, pagina, salvaPagina, nuovaPagina, nuovaPaginaLibera, salvaStruttura, salvaProgetto, salvaIdentita, visibilita, elimina, nuovoCorso, nuovoAnno, rinomina, riordina };
+  return { catalogo, progetto, pagina, salvaPagina, nuovaPagina, nuovaPaginaLibera, salvaStruttura, salvaProgetto, salvaIdentita, visibilita, elimina, nuovoCorso, nuovoAnno, rinomina, abstract, riordina };
 }

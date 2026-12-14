@@ -323,6 +323,16 @@ figcaption { font-size: 14px; opacity: .8; margin-top: 10px; }
 .indice__vuoto { color: #595959; }
 .pagina-catalogo--corso .indice > .indice__anno:first-child .indice__titolo { border-top: 0; padding-top: 0; }
 .indice { padding-top: 40px; }
+/* anno con abstract: il brief grande a sinistra, i progetti a destra */
+.anno__corpo--abstract { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 32px 56px; align-items: start; }
+.anno__abstract { position: sticky; top: 24px; font-size: clamp(21px, 1.85vw, 27px); line-height: 1.28; font-weight: 500; letter-spacing: -.012em; text-wrap: pretty; }
+.anno__abstract p { margin: 0 0 .7em; }
+.anno__abstract p:last-child { margin-bottom: 0; }
+.anno__corpo--abstract .carte { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+@media (max-width: 900px) {
+  .anno__corpo--abstract { grid-template-columns: 1fr; }
+  .anno__abstract { position: static; }
+}
 .carte { list-style: none; padding: 0; margin-top: 0; margin-bottom: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 36px 24px; }
 .carte--corsi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .carte a { display: block; height: 100%; text-decoration: none; color: inherit; }

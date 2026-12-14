@@ -6,7 +6,7 @@ import { useRiordina } from './trascina';
 import { t, lingua } from './lingua';
 
 type Prog = { id: string; titolo: string; nascosta?: boolean };
-type Anno = { id: string; titolo: string; progetti: Prog[] };
+type Anno = { id: string; titolo: string; abstract?: string; progetti: Prog[] };
 type Corso = { id: string; titolo: string; anni: Anno[] };
 type Fase = { id: string; titolo: string; sotto: string; ordine: number; nascosta?: boolean };
 type DoveAnno = { id: string; titolo: string };
@@ -70,7 +70,47 @@ function Progetti({ anno, anni, ricarica }: { anno: Anno; anni: DoveAnno[]; rica
   );
 }
 
+// abstract dell'anno: sintesi del brief, compare sotto l'anno nella pagina del corso
+function Abstract({ anno, apri, ricarica }: { anno: Anno; apri: (si: boolean) => void; ricarica: () => void }) {
+  const [aperto, setAperto] = useState(false);
+  const [testo, setTesto] = useState(anno.abstract ?? '');
+  const [salvo, setSalvo] = useState(false);
+  useEffect(() => { if (!aperto) setTesto(anno.abstract ?? ''); }, [anno.abstract, aperto]);
+  const cambia = (si: boolean) => { setAperto(si); apri(si); };
+  if (!aperto) {
+    return (
+      <div className="abstract-anno">
+        {anno.abstract
+          ? <p className="abstract-anno__testo">{anno.abstract.length > 160 ? `${anno.abstract.slice(0, 160).trim()}…` : anno.abstract}</p>
+          : <p className="tenue abstract-anno__testo">{t('Nessun abstract: sotto l\'anno, nella pagina del corso, si vedono solo i progetti.')}</p>}
+        <button type="button" className="bottoncino" onClick={() => cambia(true)}>{anno.abstract ? t('Modifica abstract') : `+ ${t('Aggiungi abstract')}`}</button>
+      </div>
+    );
+  }
+  return (
+    <form className="abstract-anno abstract-anno--aperto" onSubmit={async (e) => {
+      e.preventDefault(); setSalvo(true);
+      try { await chiedi('abstract', { id: anno.id, testo }); cambia(false); ricarica(); }
+      catch (x: any) { alert(x.message); } finally { setSalvo(false); }
+    }}>
+      <label>
+        <span>{t('Abstract di {a}', { a: anno.titolo })} <span className="tenue">{t('· sintesi del brief di quest\'anno, compare grande sotto l\'anno nella pagina del corso')}</span></span>
+        <textarea rows={6} maxLength={1500} value={testo} autoFocus onChange={(e) => setTesto(e.target.value)}
+          placeholder={t('Es. Progettare un servizio digitale che aiuti una comunità del quartiere a…')} />
+      </label>
+      <div className="abstract-anno__piede">
+        <span className="tenue">{t('{n} / 1500 caratteri · una riga vuota per andare a capo con un nuovo paragrafo', { n: testo.length })}</span>
+        <span className="modulo__azioni">
+          <button type="button" className="bottone" onClick={() => cambia(false)}>{t('Annulla')}</button>
+          <button type="submit" className="bottone bottone--pieno" disabled={salvo}>{salvo ? t('Salvataggio…') : t('Salva abstract')}</button>
+        </span>
+      </div>
+    </form>
+  );
+}
+
 function Anni({ corso, anni, ricarica }: { corso: Corso; anni: DoveAnno[]; ricarica: () => void }) {
+  const [scrivendo, setScrivendo] = useState<string | null>(null); // mentre si scrive l'abstract l'anno non si trascina
   const trascina = useRiordina(corso.anni.map((a) => a.id), async (ids) => {
     try { await chiedi('riordina', { c: 'catalogo', ids }); } catch (e: any) { alert(e.message); }
     ricarica();
@@ -78,7 +118,7 @@ function Anni({ corso, anni, ricarica }: { corso: Corso; anni: DoveAnno[]; ricar
   return (
     <div className="anni">
       {corso.anni.map((a) => (
-        <div key={a.id} className="anno-blocco" {...trascina(a.id)}>
+        <div key={a.id} className="anno-blocco" {...trascina(a.id)} draggable={scrivendo !== a.id}>
           <div className="voce voce--anno">
             <span className="voce__maniglia" title={t('Trascina')} aria-hidden="true">⠿</span>
             <NomeModificabile valore={a.titolo} salva={async (v) => { await chiedi('rinomina', { c: 'catalogo', id: a.id, titolo: v }); ricarica(); }} />
@@ -90,6 +130,7 @@ function Anni({ corso, anni, ricarica }: { corso: Corso; anni: DoveAnno[]; ricar
               }}>🗑</button>
             </span>
           </div>
+          <Abstract anno={a} apri={(si) => setScrivendo(si ? a.id : null)} ricarica={ricarica} />
           <Progetti anno={a} anni={anni} ricarica={ricarica} />
         </div>
       ))}

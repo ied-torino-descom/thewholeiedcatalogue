@@ -208,3 +208,11 @@
 .cms .pubblicazione__giro { width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: pubblicazione-giro .8s linear infinite; flex: none; }
 @keyframes pubblicazione-giro { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cms .pubblicazione__giro { animation-duration: 2.4s; } }
+
+/* area docenti: abstract degli anni */
+.cms .abstract-anno { display: flex; align-items: flex-start; gap: 12px; margin: 4px 0 10px 30px; }
+.cms .abstract-anno__testo { flex: 1; margin: 2px 0 0; font-size: 13px; line-height: 1.45; white-space: pre-line; }
+.cms .abstract-anno--aperto { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--cms-bordo); border-radius: 8px; background: #fff; }
+.cms .abstract-anno--aperto label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; }
+.cms .abstract-anno--aperto textarea { font: 16px/1.4 var(--cms-font); padding: 10px 12px; border: 1px solid var(--cms-bordo); border-radius: 6px; resize: vertical; }
+.cms .abstract-anno__piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
