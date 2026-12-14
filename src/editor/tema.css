@@ -209,10 +209,10 @@
 @keyframes pubblicazione-giro { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cms .pubblicazione__giro { animation-duration: 2.4s; } }
 
-/* area docenti: abstract degli anni */
-.cms .abstract-anno { display: flex; align-items: flex-start; gap: 12px; margin: 4px 0 10px 30px; }
-.cms .abstract-anno__testo { flex: 1; margin: 2px 0 0; font-size: 13px; line-height: 1.45; white-space: pre-line; }
-.cms .abstract-anno--aperto { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--cms-bordo); border-radius: 8px; background: #fff; }
-.cms .abstract-anno--aperto label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; }
-.cms .abstract-anno--aperto textarea { font: 16px/1.4 var(--cms-font); padding: 10px 12px; border: 1px solid var(--cms-bordo); border-radius: 6px; resize: vertical; }
+/* area docenti: abstract degli anni (campo sempre visibile) */
+.cms .abstract-anno { display: grid; gap: 8px; margin: 2px 0 12px 26px; }
+.cms .abstract-anno textarea { width: 100%; box-sizing: border-box; min-height: 42px; overflow: hidden; resize: none; font: 14px/1.45 var(--cms-font); color: inherit; padding: 9px 12px; border: 1px dashed var(--cms-bordo); border-radius: 6px; background: transparent; }
+.cms .abstract-anno textarea:hover { border-style: solid; }
+.cms .abstract-anno textarea:focus { border-style: solid; border-color: var(--cms-rosso); background: #fff; outline: none; box-shadow: 0 0 0 3px rgba(227, 6, 19, .12); }
+.cms .abstract-anno textarea::placeholder { color: #777; }
 .cms .abstract-anno__piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }

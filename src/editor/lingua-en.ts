@@ -319,6 +319,7 @@ export const EN: Record<string, string> = {
  "Es. Progettare un servizio digitale che aiuti una comunità del quartiere a…": "E.g. Design a digital service that helps a neighbourhood community to…",
  "{n} / 1500 caratteri · una riga vuota per andare a capo con un nuovo paragrafo": "{n} / 1500 characters · leave a blank line to start a new paragraph",
  "Salva abstract": "Save abstract",
+ "Abstract dell'anno: scrivi qui una sintesi del brief. Compare grande sotto l'anno, nella pagina del corso.": "Year abstract: write a summary of the brief here. It appears large under the year on the course page.",
  "Si può ingrandire sul sito": "Can be enlarged on the site",
  "Sì": "Yes",
  "No": "No"
