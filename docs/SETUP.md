@@ -27,7 +27,7 @@ La costruzione automatica di Cloudflare (Workers Builds) va **scollegata**, altr
 Il servizio online è in `worker/`:
 - `index.mjs`: accesso con Google (cookie firmato, 7 giorni), richieste dell'editor
 - `catalogo.mjs`: la "sala d'attesa" (Durable Object): elenco accessi privato, salvataggi in attesa,
-  un commit su GitHub ogni 2 minuti con le modifiche di tutti, *Pubblica ora*
+  un commit su GitHub ogni 30 secondi con le modifiche di tutti, *Pubblica ora*
 - `github.mjs`: lettura dei contenuti e commit (GraphQL)
 
 Le operazioni sulle pagine girano nel browser (`src/editor/online.ts`); il servizio controlla chi può cambiare cosa

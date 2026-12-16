@@ -5,6 +5,7 @@ solo_menu: true
 tipo_pagina: "anno"
 genitore: "progettazione-multimediale"
 abstract: |-
-  Grangesises 2035 – Soluzioni tecnologiche e servizi digitali per una nuova esperienza del borgo. 
-  Docente – Damiano Gui
+  Grangesises 2035 – Soluzioni tecnologiche e servizi digitali per una nuova esperienza del borgo.
+docenti:
+- Damiano Gui
 ---

@@ -132,7 +132,7 @@ il sostituto più vicino, già ospitato in `public/fonts/archivo`.
 ## Editor online (dicembre 2026)
 
 - Online l'editor è su `/editor/`: si entra con Google (studenti `@ied.edu`, docenti `@faculty.ied.edu`), solo se l'indirizzo è nell'elenco degli accessi.
-- I salvataggi vanno in una sala d'attesa e partono per GitHub tutti insieme ogni 2 minuti: il sito si aggiorna entro pochi minuti.
+- I salvataggi vanno in una sala d'attesa e partono per GitHub tutti insieme ogni 30 secondi: il sito si aggiorna in circa un minuto.
 - Area docenti → *Pubblicazione*: stato del sito e, per gli admin, *Pubblica ora*.
 - In locale (`npm run dev`) non cambia niente.
 - Dettagli e impostazione in `docs/SETUP.md`.

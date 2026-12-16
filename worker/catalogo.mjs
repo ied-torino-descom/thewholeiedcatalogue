@@ -1,7 +1,7 @@
 // "Sala d'attesa" del catalogo (Durable Object, uno solo per tutto il sito).
 // - tiene l'elenco di chi può entrare (privato, non va su GitHub)
 // - riceve i salvataggi e i file caricati e li tiene in attesa
-// - ogni 2 minuti manda tutto a GitHub in un solo commit (così non superiamo i limiti di GitHub)
+// - ogni 30 secondi manda tutto a GitHub in un solo commit (così non superiamo i limiti di GitHub)
 // - "Pubblica ora": manda subito e avvia la costruzione del sito
 // Il lavoro pesante (leggere e modificare le pagine) lo fa l'editor nel browser: qui solo controlli leggeri.
 import { DurableObject } from 'cloudflare:workers';
@@ -9,7 +9,7 @@ import { creaAccessi } from '../integrations/accessi.mjs';
 import { puoScrivere, controllaPagina, controllaCaricamento, MAX_FILE } from '../integrations/regole.mjs';
 import * as gh from './github.mjs';
 
-const ATTESA = 2 * 60 * 1000;       // ogni quanto mandiamo le modifiche a GitHub
+const ATTESA = 30 * 1000;           // ogni quanto mandiamo le modifiche a GitHub (al massimo 120 commit l'ora)
 const CONTROLLO = 20 * 1000;        // ogni quanto guardiamo se su GitHub è cambiato qualcosa (es. modifiche dal Mac)
 const PEZZO = 2 * 1024 * 1024;      // i file grandi stanno in pezzi da 2 MB
 const LOTTO = 6 * 1024 * 1024;      // massimo per un singolo commit (GitHub non gradisce commit enormi)

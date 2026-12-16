@@ -6,5 +6,7 @@ solo_menu: true
 genitore: "metodologia-della-progettazione"
 abstract: |-
   How Might We? – Soluzioni creative a problemi complessi.
-  Docenti – Damiano Gui, Carlo Zoratti
+docenti:
+- Damiano Gui
+- Carlo Zoratti
 ---

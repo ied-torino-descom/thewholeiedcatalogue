@@ -1,5 +1,5 @@
 # Costruisce il sito e lo pubblica su Cloudflare.
-# Parte da solo a ogni modifica di main (anche quelle che arrivano dall'editor online, ogni 2 minuti al massimo)
+# Parte da solo a ogni modifica di main (anche quelle che arrivano dall'editor online, al massimo ogni 30 secondi)
 # e subito quando un admin preme "Pubblica ora" (workflow_dispatch).
 # Su un repository pubblico GitHub Actions è gratuito e senza limiti di minuti.
 name: Pubblica

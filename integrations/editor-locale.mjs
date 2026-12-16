@@ -124,7 +124,7 @@ async function gestisci(req, res) {
         case '/api/editor/nuovo-corso': return rispondi(await op.nuovoCorso(b));
         case '/api/editor/nuovo-anno': return rispondi(await op.nuovoAnno(b));
         case '/api/editor/rinomina': await op.rinomina(b.c, b.id, b.titolo); return rispondi({ ok: true });
-        case '/api/editor/abstract': await op.abstract(b.id, b.testo); return rispondi({ ok: true });
+        case '/api/editor/abstract': await op.abstract(b.id, b.testo, b.docenti); return rispondi({ ok: true });
         case '/api/editor/riordina': await op.riordina(b.c, b.ids, b.da); return rispondi({ ok: true });
         case '/api/editor/nuova-pagina-libera': return rispondi(await op.nuovaPaginaLibera(b));
         case '/api/editor/accessi-aggiungi': return rispondi(await accessi.aggiungi(b));

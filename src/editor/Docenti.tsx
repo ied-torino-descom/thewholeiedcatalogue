@@ -6,7 +6,7 @@ import { useRiordina } from './trascina';
 import { t, lingua } from './lingua';
 
 type Prog = { id: string; titolo: string; nascosta?: boolean };
-type Anno = { id: string; titolo: string; abstract?: string; progetti: Prog[] };
+type Anno = { id: string; titolo: string; abstract?: string; docenti?: string[]; progetti: Prog[] };
 type Corso = { id: string; titolo: string; anni: Anno[] };
 type Fase = { id: string; titolo: string; sotto: string; ordine: number; nascosta?: boolean };
 type DoveAnno = { id: string; titolo: string };
@@ -70,34 +70,46 @@ function Progetti({ anno, anni, ricarica }: { anno: Anno; anni: DoveAnno[]; rica
   );
 }
 
-// abstract dell'anno: sintesi del brief, compare grande sotto l'anno nella pagina del corso.
-// Campo sempre visibile a tutta larghezza; Salva e Annulla compaiono quando lo cambi.
+// abstract dell'anno (sintesi del brief) e docenti: compaiono sotto l'anno nella pagina del corso.
+// Campi sempre visibili a tutta larghezza; Salva e Annulla compaiono quando li cambi.
+function CampoCrescente(props: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string }) {
+  const campo = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { const c = campo.current; if (c) { c.style.height = 'auto'; c.style.height = `${c.scrollHeight + 2}px`; } }, [props.value]);
+  return <textarea ref={campo} rows={1} {...props} />;
+}
+
 function Abstract({ anno, apri, ricarica }: { anno: Anno; apri: (si: boolean) => void; ricarica: () => void }) {
   const salvato = anno.abstract ?? '';
+  const salvatiDocenti = (anno.docenti ?? []).join('\n');
   const [testo, setTesto] = useState(salvato);
+  const [docenti, setDocenti] = useState(salvatiDocenti);
   const [salvo, setSalvo] = useState(false);
-  const campo = useRef<HTMLTextAreaElement>(null);
   useEffect(() => setTesto(salvato), [salvato]);
-  // il campo cresce con il testo
-  useEffect(() => { const c = campo.current; if (c) { c.style.height = 'auto'; c.style.height = `${c.scrollHeight + 2}px`; } }, [testo]);
-  const cambiato = testo.trim() !== salvato.trim();
+  useEffect(() => setDocenti(salvatiDocenti), [salvatiDocenti]);
+  const pulisci = (x: string) => x.split('\n').map((r) => r.trim()).filter(Boolean).join('\n');
+  const cambiato = testo.trim() !== salvato.trim() || pulisci(docenti) !== pulisci(salvatiDocenti);
   return (
     <form className="abstract-anno" onSubmit={async (e) => {
       e.preventDefault(); setSalvo(true);
-      try { await chiedi('abstract', { id: anno.id, testo }); ricarica(); }
+      try { await chiedi('abstract', { id: anno.id, testo, docenti: pulisci(docenti).split('\n').filter(Boolean) }); ricarica(); }
       catch (x: any) { alert(x.message); } finally { setSalvo(false); }
     }}>
-      <textarea ref={campo} rows={1} maxLength={1500} value={testo}
+      <CampoCrescente maxLength={1500} value={testo}
         aria-label={t('Abstract di {a}', { a: anno.titolo })}
         placeholder={t('Abstract dell\'anno: scrivi qui una sintesi del brief. Compare grande sotto l\'anno, nella pagina del corso.')}
         onFocus={() => apri(true)} onBlur={() => apri(false)}
         onChange={(e) => setTesto(e.target.value)} />
+      <CampoCrescente value={docenti} className="abstract-anno__docenti"
+        aria-label={t('Docenti di {a}', { a: anno.titolo })}
+        placeholder={t('Docenti: un nome per riga (compaiono sotto l\'abstract)')}
+        onFocus={() => apri(true)} onBlur={() => apri(false)}
+        onChange={(e) => setDocenti(e.target.value)} />
       {cambiato && (
         <div className="abstract-anno__piede">
           <span className="tenue">{t('{n} / 1500 caratteri · una riga vuota per andare a capo con un nuovo paragrafo', { n: testo.length })}</span>
           <span className="modulo__azioni">
-            <button type="button" className="bottone" onClick={() => setTesto(salvato)}>{t('Annulla')}</button>
-            <button type="submit" className="bottone bottone--pieno" disabled={salvo}>{salvo ? t('Salvataggio…') : t('Salva abstract')}</button>
+            <button type="button" className="bottone" onClick={() => { setTesto(salvato); setDocenti(salvatiDocenti); }}>{t('Annulla')}</button>
+            <button type="submit" className="bottone bottone--pieno" disabled={salvo}>{salvo ? t('Salvataggio…') : t('Salva')}</button>
           </span>
         </div>
       )}
@@ -318,7 +330,7 @@ function Pubblicazione({ admin }: { admin: boolean }) {
       {admin && <button type="button" className="bottone bottone--pieno" disabled={inCorso && !!p && p.stato === 'queued'} onClick={async () => {
         try { await chiedi('pubblica', {}); setAvviata(Date.now()); aggiorna(); } catch (e: any) { alert(e.message); }
       }}>{t('Pubblica ora')}</button>}
-      {admin && <p className="tenue">{t('Manda subito sul sito tutte le modifiche, senza aspettare. Serve per le correzioni dell\'ultimo minuto: in circa due minuti il sito è aggiornato.')}</p>}
+      {admin && <p className="tenue">{t('Manda subito sul sito tutte le modifiche, senza aspettare. Serve per le correzioni dell\'ultimo minuto: in circa un minuto il sito è aggiornato.')}</p>}
       {errore && <p className="errore">{errore}</p>}
     </div>
   );

@@ -117,7 +117,7 @@ const base = {
 
 const catalogo = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/catalogo' }),
-  schema: z.object({ ...base, genitore: opt(z.string()), solo_menu: opt(z.boolean()), tipo_pagina: opt(z.enum(['corso', 'anno', 'sezione', 'pagina'])), abstract: opt(z.string()) }),
+  schema: z.object({ ...base, genitore: opt(z.string()), solo_menu: opt(z.boolean()), tipo_pagina: opt(z.enum(['corso', 'anno', 'sezione', 'pagina'])), abstract: opt(z.string()), docenti: opt(z.array(z.string())) }),
 });
 
 const progetti = defineCollection({

@@ -306,7 +306,7 @@ export const EN: Record<string, string> = {
  "{n} modifiche in attesa: vanno sul sito da sole entro pochi minuti.": "{n} changes waiting: they go live on their own within a few minutes.",
  "Nessuna modifica in attesa.": "No changes waiting.",
  "Pubblica ora": "Publish now",
- "Manda subito sul sito tutte le modifiche, senza aspettare. Serve per le correzioni dell'ultimo minuto: in circa due minuti il sito è aggiornato.": "Sends all changes to the site right away, without waiting. Use it for last-minute fixes: the site is updated in about two minutes.",
+ "Manda subito sul sito tutte le modifiche, senza aspettare. Serve per le correzioni dell'ultimo minuto: in circa un minuto il sito è aggiornato.": "Sends all changes to the site right away, without waiting. Use it for last-minute fixes: the site is updated in about a minute.",
  "Pubblicato sul sito": "Published on the site",
  "Pubblicazione non riuscita: avvisa un docente": "Publishing failed: tell a teacher",
  "Le modifiche salvate arrivano sul sito pubblico in qualche minuto. Puoi continuare a lavorare.": "Saved changes reach the public site in a few minutes. You can keep working.",
@@ -320,6 +320,8 @@ export const EN: Record<string, string> = {
  "{n} / 1500 caratteri · una riga vuota per andare a capo con un nuovo paragrafo": "{n} / 1500 characters · leave a blank line to start a new paragraph",
  "Salva abstract": "Save abstract",
  "Abstract dell'anno: scrivi qui una sintesi del brief. Compare grande sotto l'anno, nella pagina del corso.": "Year abstract: write a summary of the brief here. It appears large under the year on the course page.",
+ "Docenti di {a}": "Teachers for {a}",
+ "Docenti: un nome per riga (compaiono sotto l'abstract)": "Teachers: one name per line (shown under the abstract)",
  "Si può ingrandire sul sito": "Can be enlarged on the site",
  "Sì": "Yes",
  "No": "No"

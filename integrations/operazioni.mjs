@@ -79,7 +79,7 @@ export function creaOperazioni(archivio) {
     const corsi = cat.filter((c) => c.tipo_pagina === 'corso').sort(perOrdine).map((c) => ({
       id: c.id, titolo: c.titolo, ordine: c.ordine, copertina: c.copertina,
       anni: cat.filter((a) => a.tipo_pagina === 'anno' && a.genitore === c.id).sort(perOrdine).map((a) => ({
-        id: a.id, titolo: a.titolo, ordine: a.ordine, abstract: a.abstract ?? '',
+        id: a.id, titolo: a.titolo, ordine: a.ordine, abstract: a.abstract ?? '', docenti: a.docenti ?? [],
         progetti: prog.filter((p) => p.anno === a.id).sort(perOrdine)
           .map((p) => ({ id: p.id, titolo: p.titolo, copertina: p.anteprima ?? p.copertina, autori: p.autori ?? [], pagine: nFasi[p.id] ?? 0, nascosta: !!p.nascosta_menu })),
       })),
@@ -263,13 +263,17 @@ export function creaOperazioni(archivio) {
     await scrivi(p);
   }
 
-  // abstract di un anno accademico: sintesi del brief, sotto l'anno nella pagina del corso
-  async function abstract(id, testo) {
+  // abstract di un anno accademico (sintesi del brief) e docenti, sotto l'anno nella pagina del corso
+  async function abstract(id, testo, docenti) {
     testo = String(testo ?? '').replace(/\r\n/g, '\n').trim();
     if (testo.length > 1500) throw new Error('L\'abstract è troppo lungo: al massimo 1500 caratteri');
     const p = await leggi('catalogo', id);
     if (p.doc.get('tipo_pagina') !== 'anno') throw new Error('L\'abstract si mette solo negli anni');
     if (testo) p.doc.set('abstract', testo); else p.doc.delete('abstract');
+    if (docenti !== undefined) {
+      const nomi = (Array.isArray(docenti) ? docenti : String(docenti).split('\n')).map((x) => String(x).trim()).filter(Boolean).slice(0, 20);
+      if (nomi.length) p.doc.set('docenti', nomi); else p.doc.delete('docenti');
+    }
     await scrivi(p);
   }
 

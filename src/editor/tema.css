@@ -215,4 +215,5 @@
 .cms .abstract-anno textarea:hover { border-style: solid; }
 .cms .abstract-anno textarea:focus { border-style: solid; border-color: var(--cms-rosso); background: #fff; outline: none; box-shadow: 0 0 0 3px rgba(227, 6, 19, .12); }
 .cms .abstract-anno textarea::placeholder { color: #777; }
+.cms .abstract-anno textarea.abstract-anno__docenti { font-size: 13px; }
 .cms .abstract-anno__piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }

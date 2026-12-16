@@ -21,13 +21,14 @@ const corsi = home ? cat.filter((c) => c.data.tipo_pagina === 'corso').sort(per)
 })) : [];
 
 // corso: anni con i progetti
-let anni: { id: string; titolo: string; abstract: string[]; progetti: { id: string; titolo: string; autori: string[]; copertina?: string }[] }[] = [];
+let anni: { id: string; titolo: string; abstract: string[]; docenti: string[]; progetti: { id: string; titolo: string; autori: string[]; copertina?: string }[] }[] = [];
 if (tipo === 'corso') {
   const progetti = await getCollection('progetti');
   anni = cat.filter((a) => a.data.tipo_pagina === 'anno' && a.data.genitore === e.id).sort(per).map((a) => ({
     id: a.id, titolo: a.data.titolo,
     // abstract dell'anno: i paragrafi sono separati da una riga vuota
     abstract: (a.data.abstract ?? '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean),
+    docenti: a.data.docenti ?? [],
     progetti: progetti.filter((p) => p.data.anno === a.id).sort(per).map((p) => ({
       id: p.id, titolo: p.data.titolo, autori: p.data.autori ?? [], copertina: perId.get(`progetto:${p.id}`)?.copertina,
     })),
@@ -79,8 +80,18 @@ const sfondo = (c?: string) => (c ? `background-image:url("${href(c)}")` : '');
         {anni.map((a) => (
           <section class="indice__anno" id={a.id} aria-labelledby={`t-${a.id}`}>
             <h2 class="indice__titolo" id={`t-${a.id}`}>{a.titolo}<span>{a.progetti.length === 1 ? '1 progetto' : `${a.progetti.length} progetti`}</span></h2>
-            <div class={a.abstract.length ? 'anno__corpo anno__corpo--abstract' : 'anno__corpo'}>
-              {a.abstract.length > 0 && <div class="anno__abstract">{a.abstract.map((p) => <p>{p}</p>)}</div>}
+            <div class={a.abstract.length || a.docenti.length ? 'anno__corpo anno__corpo--abstract' : 'anno__corpo'}>
+              {(a.abstract.length > 0 || a.docenti.length > 0) && (
+                <div class="anno__abstract">
+                  {a.abstract.map((p) => <p>{p}</p>)}
+                  {a.docenti.length > 0 && (
+                    <div class="anno__docenti">
+                      <h3 class="etichetta">Docenti</h3>
+                      <ul>{a.docenti.map((d) => <li>{d}</li>)}</ul>
+                    </div>
+                  )}
+                </div>
+              )}
               {a.progetti.length ? (
                 <ul class="carte">
                   {a.progetti.map((p) => (
