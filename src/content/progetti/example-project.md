@@ -56,6 +56,6 @@ blocchi:
   colonne:
   - larghezza: 12
     elementi: []
-anteprima: /media/example-project/anteprima/imgi-768-alyssa-chen-ai-facial-recognition-2048x1850.webp
+anteprima: /media/example-project/anteprima/imgi-961-deborah-lupton-machine-vision-3005x4250.webp
 copertina: /media/example-project/caricate/imgi-961-deborah-lupton-machine-vision-3005x4250.webp
 ---
