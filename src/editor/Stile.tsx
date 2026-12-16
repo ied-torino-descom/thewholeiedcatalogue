@@ -5,7 +5,6 @@ import { cssIdentita } from '../lib/identita';
 import { chiedi, carica } from './api';
 import { contrasto } from './campi';
 import { t } from './lingua';
-import { Campioni, coloriIdentita, TEMA_IED, type Campione } from './tavolozza';
 
 const PRESET = dati.preset as Record<string, Record<string, string>>;
 const FONT = Object.keys(dati.font);
@@ -29,7 +28,7 @@ const ANTEPRIMA = (css: string) => `<!doctype html><html><head>
   <section class="blocco fascia fascia--tenue"><div class="blocco__interno"><div class="testo"><h2>${t('Fascia tenue')}</h2><p>${t('Testo sopra il colore tenue.')}</p></div></div></section>
 </div></body></html>`;
 
-function Colore({ etichetta, valore, base, cambia, campioni }: { etichetta: string; valore?: string; base: string; cambia: (v: string) => void; campioni: Campione[] }) {
+function Colore({ etichetta, valore, base, cambia }: { etichetta: string; valore?: string; base: string; cambia: (v: string) => void }) {
   const v = valore || '';
   return (
     <div className="stile-colore__gruppo">
@@ -40,7 +39,6 @@ function Colore({ etichetta, valore, base, cambia, campioni }: { etichetta: stri
       <span>{etichetta}</span>
       {v && <button type="button" className="bottoncino" title={t('Torna al punto di partenza')} aria-label={t('Torna al punto di partenza')} onClick={(e) => { e.preventDefault(); cambia(''); }}>×</button>}
     </label>
-    <Campioni valore={v || base} scegli={cambia} campioni={campioni} />
     </div>
   );
 }
@@ -66,11 +64,6 @@ function FontFile({ etichetta, valore, progetto, cambia }: { etichetta: string; 
 
 export default function Stile({ progetto, iniziale, docente = true }: { progetto: string; iniziale: Identita; docente?: boolean }) {
   const [id, setId] = useState<Identita>({ preset: 'catalogo', ...iniziale });
-  // pallini: i colori attuali del progetto, poi quelli del tema IED (senza doppioni)
-  const campioni = useMemo(() => {
-    const visti = new Set<string>();
-    return [...coloriIdentita(id), ...TEMA_IED()].filter((c) => !visti.has(c.colore.toLowerCase()) && visti.add(c.colore.toLowerCase()));
-  }, [id]);
   const [stato, setStato] = useState('');
   const base = PRESET[id.preset] ?? PRESET.catalogo;
   const imposta = (k: string, v: string) => { setId({ ...id, [k]: v }); setStato('modificato'); };
@@ -102,7 +95,7 @@ export default function Stile({ progetto, iniziale, docente = true }: { progetto
           </label>
           <FontFile etichetta={t('Testo')} valore={id.font_testo_file} progetto={progetto} cambia={(v) => imposta('font_testo_file', v)} />
           <div className="stile-colori">
-            {COLORI().map(([k, nome]) => <Colore key={k} etichetta={nome} valore={id[k]} base={base[k]} cambia={(v) => imposta(k, v)} campioni={campioni} />)}
+            {COLORI().map(([k, nome]) => <Colore key={k} etichetta={nome} valore={id[k]} base={base[k]} cambia={(v) => imposta(k, v)} />)}
           </div>
           {(() => {
             const c = (k: string) => id[k] || base[k];

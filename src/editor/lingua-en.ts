@@ -348,6 +348,11 @@ export const EN: Record<string, string> = {
  "Grigio IED": "IED grey",
  "Sfondo": "Background",
  "Colori pronti": "Ready colours",
+ "Eliminare il progetto?": "Delete the project?",
+ "Eliminazione…": "Deleting…",
+ "Elimina il progetto {p}": "Delete the project {p}",
+ "Il progetto «{p}» e tutte le sue pagine spariranno dal catalogo e dal sito.": "The project «{p}» and all its pages will disappear from the catalogue and the site.",
+ "Dall'editor non si può annullare. Resta però nella cronologia di GitHub, da dove si può recuperare se serve.": "This can't be undone from the editor, but it stays in the GitHub history, where it can be recovered if needed.",
  "Si può ingrandire sul sito": "Can be enlarged on the site",
  "Sì": "Yes",
  "No": "No"

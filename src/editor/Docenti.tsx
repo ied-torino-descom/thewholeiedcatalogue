@@ -32,9 +32,29 @@ function PagineProgetto({ id }: { id: string }) {
   );
 }
 
+// finestra di conferma per le azioni che non si annullano (eliminare un progetto)
+function Conferma({ aperta, titolo, children, conferma, annulla, testoConferma, attesa }: {
+  aperta: boolean; titolo: string; children: React.ReactNode; conferma: () => void; annulla: () => void; testoConferma: string; attesa?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = ref.current; if (!d) return; if (aperta && !d.open) d.showModal(); if (!aperta && d.open) d.close(); }, [aperta]);
+  return (
+    <dialog ref={ref} className="conferma" aria-labelledby="conferma-titolo" onCancel={(e) => { e.preventDefault(); if (!attesa) annulla(); }}>
+      <h2 id="conferma-titolo">{titolo}</h2>
+      <div className="conferma__testo">{children}</div>
+      <div className="conferma__azioni">
+        <button type="button" className="bottone" autoFocus onClick={annulla} disabled={attesa}>{t('Annulla')}</button>
+        <button type="button" className="bottone bottone--pericolo" onClick={conferma} disabled={attesa}>{attesa ? t('Eliminazione…') : testoConferma}</button>
+      </div>
+    </dialog>
+  );
+}
+
 function Progetti({ anno, anni, ricarica }: { anno: Anno; anni: DoveAnno[]; ricarica: () => void }) {
   const [lista, setLista] = useState(anno.progetti);
   const [aperti, setAperti] = useState<Set<string>>(new Set());
+  const [daEliminare, setDaEliminare] = useState<Prog | null>(null);
+  const [eliminando, setEliminando] = useState(false);
   useEffect(() => setLista(anno.progetti), [anno]);
   const trascina = useRiordina(lista.map((p) => p.id), async (ids) => {
     setLista(ids.map((id) => lista.find((p) => p.id === id)!));
@@ -42,6 +62,19 @@ function Progetti({ anno, anni, ricarica }: { anno: Anno; anni: DoveAnno[]; rica
   });
   if (!lista.length) return <p className="tenue sotto-elenco">{t('Nessun progetto in questo anno')}</p>;
   return (
+    <>
+    <Conferma aperta={!!daEliminare} titolo={t('Eliminare il progetto?')} testoConferma={t('Elimina il progetto')} attesa={eliminando}
+      annulla={() => setDaEliminare(null)}
+      conferma={async () => {
+        if (!daEliminare) return;
+        setEliminando(true);
+        try { await chiedi('elimina', { c: 'progetti', id: daEliminare.id }); setDaEliminare(null); ricarica(); }
+        catch (x: any) { alert(x.message); }
+        finally { setEliminando(false); }
+      }}>
+      <p>{t('Il progetto «{p}» e tutte le sue pagine spariranno dal catalogo e dal sito.', { p: daEliminare?.titolo ?? '' })}</p>
+      <p className="tenue">{t('Dall\'editor non si può annullare. Resta però nella cronologia di GitHub, da dove si può recuperare se serve.')}</p>
+    </Conferma>
     <ul className="elenco-progetti">
       {lista.map((p) => (
         <li key={p.id} {...trascina(p.id)}>
@@ -61,12 +94,15 @@ function Progetti({ anno, anni, ricarica }: { anno: Anno; anni: DoveAnno[]; rica
                 <option value="">{t('Sposta in…')}</option>
                 {anni.filter((a) => a.id !== anno.id).map((a) => <option key={a.id} value={a.id}>{a.titolo}</option>)}
               </select>
+              <button type="button" className="bottoncino bottoncino--pericolo" title={t('Elimina il progetto')} aria-label={t('Elimina il progetto {p}', { p: p.titolo })}
+                onClick={() => setDaEliminare(p)}>🗑</button>
             </span>
           </div>
           {aperti.has(p.id) && <PagineProgetto id={p.id} />}
         </li>
       ))}
     </ul>
+    </>
   );
 }
 
