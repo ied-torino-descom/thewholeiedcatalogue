@@ -204,6 +204,8 @@ function Pagina({ col, id }: { col: 'progetti' | 'fasi' | 'catalogo'; id: string
       headerTitle={r!.dati.titolo}
       headerPath={r!.titoloProgetto}
       overrides={overrides}
+      // maniglia per trascinare nella barra del blocco selezionato: serve per i testi, dove il clic entra nella modifica
+      dnd={{ enableDragHandle: true } as any}
     />
   );
 }
