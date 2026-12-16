@@ -8,6 +8,11 @@ autori:
 - Jane Doe
 identita:
   preset: catalogo
+  font_titoli: Archivo Black
+  font_testo: Archivo
+  accento: "#001d61"
+  tenue: "#c2a800"
+  testo_su_accento: "#c2a800"
 blocchi:
 - tipo: riga
   colonne:
