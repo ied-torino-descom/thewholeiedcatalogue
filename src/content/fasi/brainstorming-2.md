@@ -8,8 +8,8 @@ blocchi:
   - larghezza: 12
     elementi:
     - tipo: testo
+      corpo: The first ideas
       stile: titolo
-      corpo: Titolo della sezione
 - tipo: riga
   colonne:
   - larghezza: 6
@@ -19,4 +19,5 @@ blocchi:
   - larghezza: 6
     elementi:
     - tipo: immagine
+      immagine: /media/example-project/caricate/imgi-555-rooted-ii-hanna-barakat-nothing-personal-3000x3000.webp
 ---
