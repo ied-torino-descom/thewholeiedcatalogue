@@ -1,5 +1,5 @@
 ---
-titolo: The Problem
+titolo: Problem
 progetto: example-project
 ordine: 1
 blocchi:
@@ -70,4 +70,5 @@ blocchi:
         Make young people understand that shared public spaces belong to them and they can contribute taking care of them.
 
         *(This is the ideal goal!)*
+sottotitolo: The beginning of our project
 ---
