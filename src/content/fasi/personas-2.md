@@ -67,4 +67,5 @@ blocchi:
       corpo: A student who wants cleanups to create lasting change and bring friends together. She needs flexible, well-supported activities and visible results to stay motivated.
 copertina: /media/example-project/caricate/imgi-677-gloria-mendoza-the-ai-race-3000x2000.webp
 testata_sfondo: "#001d61"
+sottotitolo: Let's start from the people
 ---
