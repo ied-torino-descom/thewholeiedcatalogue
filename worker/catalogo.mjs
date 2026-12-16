@@ -204,6 +204,9 @@ export class Catalogo extends DurableObject {
       const docenti = lotto.some((r) => r.ruolo !== 'studente'), studenti = lotto.some((r) => r.ruolo === 'studente');
       const titolo = `Catalogo: ${[pagine && `${pagine} ${pagine === 1 ? 'pagina' : 'pagine'}`, file && `${file} file`].filter(Boolean).join(', ')} (${[studenti && 'studenti', docenti && 'docenti'].filter(Boolean).join(' e ')})${saltaCostruzione || righe.length ? ' [skip ci]' : ''}`;
       const daInviare = aggiunte.length || eliminate.length;
+      // l'ora PRIMA del commit: la costruzione su GitHub parte appena il commit esiste, spesso prima
+      // che la risposta torni qui (il commit può metterci parecchi secondi)
+      const prima = Date.now();
       if (daInviare) {
         if (!this.testa) this.testa = await gh.testa(this.env);
         try {
@@ -221,7 +224,7 @@ export class Catalogo extends DurableObject {
       for (const r of lotto) this.sql.exec('UPDATE modifiche SET inviata = 1 WHERE percorso = ? AND versione = ?', r.percorso, r.versione);
       // per l'indicatore "Pubblicazione in corso": fino a quale salvataggio è arrivato su GitHub, e quando
       const invii = JSON.parse(this.kv('invii') ?? '[]');
-      invii.push({ ora: daInviare ? Date.now() : 0, fino: Math.max(...lotto.map((r) => r.quando)) }); // ora 0: niente da pubblicare
+      invii.push({ ora: daInviare ? prima : 0, commit: daInviare ? commit : null, fino: Math.max(...lotto.map((r) => r.quando)) }); // ora 0: niente da pubblicare
       this.kv('invii', JSON.stringify(invii.slice(-100)));
     }
     this.kv('ultimo_invio', String(Date.now()));
@@ -252,11 +255,12 @@ export class Catalogo extends DurableObject {
     if (!da) return { stato: 'fatto' };
     const ferme = this.sql.exec('SELECT COUNT(*) AS n FROM modifiche WHERE inviata = 0 AND quando <= ?', da).one().n;
     if (ferme) return { stato: 'attesa', prossimoInvio: await this.ctx.storage.getAlarm() };
-    const invio = JSON.parse(this.kv('invii') ?? '[]').find((x) => x.fino >= da)?.ora ?? Number(this.kv('ultimo_invio') ?? 0);
+    const voce = JSON.parse(this.kv('invii') ?? '[]').find((x) => x.fino >= da);
+    const invio = voce ? voce.ora : Number(this.kv('ultimo_invio') ?? 0);
     if (!invio) return { stato: 'fatto' };
-    // contano le costruzioni partite dopo l'invio (qualche secondo di margine): ognuna costruisce tutto
+    // contano la costruzione del mio commit e quelle partite dopo l'invio: ognuna costruisce tutto
     // il sito com'era in quel momento, quindi basta che una sia riuscita
-    const dopo = (await this.costruzioni()).filter((c) => Date.parse(c.creata) >= invio - 3000);
+    const dopo = (await this.costruzioni()).filter((c) => (voce?.commit && c.commit === voce.commit) || Date.parse(c.creata) >= invio - (voce?.commit ? 3000 : 90000)); // invii registrati dalla versione vecchia: margine largo
     const riuscita = dopo.find((c) => c.stato === 'completed' && c.esito === 'success');
     if (riuscita) return { stato: 'fatto', quando: riuscita.aggiornata };
     if (dopo.some((c) => c.stato !== 'completed')) return { stato: 'corso' };
