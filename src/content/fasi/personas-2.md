@@ -37,6 +37,7 @@ blocchi:
     elementi:
     - tipo: immagine
       immagine: /media/example-project/caricate/screenshot-2026-12-16-at-16-10-10.webp
+      ingrandibile: true
 - tipo: riga
   colonne:
   - larghezza: 12
@@ -48,6 +49,7 @@ blocchi:
       corpo: "We decided to focus on three main categories: young volunteers, young people who frequently use the public space (such as a skater), and the owners of local commercial activities, who might also benefit from a cleaner public space around their shop. Then we created the three personas:"
 - tipo: griglia
   colonne: 3
+  ingrandibile: true
   elementi:
   - immagine: /media/example-project/caricate/screenshot-2026-12-16-at-16-23-43.webp
   - immagine: /media/example-project/caricate/screenshot-2026-12-16-at-16-23-48.webp
