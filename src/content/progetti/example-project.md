@@ -14,21 +14,35 @@ identita:
   tenue: "#c2a800"
   testo_su_accento: "#c2a800"
 blocchi:
+- tipo: testo
+  colore_sfondo: "#c2a800"
+  corpo: |-
+    ## Our Challenge:
+
+    ### How might we help young people take better care of public spaces?
+- tipo: testo
+  corpo: "## The Team"
 - tipo: riga
   colonne:
-  - larghezza: 12
-    elementi:
-    - tipo: testo
-      stile: titolo
-      corpo: Titolo della sezione
-- tipo: riga
-  colonne:
-  - larghezza: 6
-    elementi:
-    - tipo: testo
-      corpo: Scrivi qui il testo. Trascina dalla colonna di sinistra altre sezioni, colonne, immagini e video.
   - larghezza: 6
     elementi:
     - tipo: immagine
+      immagine: /media/example-project/caricate/imgi-1381-lovelace-gpu-hanna-barakat-cambridge-diversity-fun.webp
+      proporzione: 3/2
+    - tipo: testo
+      corpo: John Doe
+      stile: medio
+  - larghezza: 6
+    elementi:
+    - tipo: immagine
+      immagine: /media/example-project/caricate/imgi-1830-braided-networks-1-jazmin-morris-ai4media-5616x374.webp
+      proporzione: 3/2
+    - tipo: testo
+      corpo: "**Jane Doe**"
+      stile: medio
+- tipo: riga
+  colonne:
+  - larghezza: 12
+    elementi: []
 anteprima: /media/example-project/anteprima/imgi-768-alyssa-chen-ai-facial-recognition-2048x1850.webp
 ---
