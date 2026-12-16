@@ -39,6 +39,15 @@ blocchi:
     - tipo: immagine
       immagine: /media/example-project/caricate/screenshot-2026-12-16-at-15-51-57.webp
 - tipo: riga
+  colore_sfondo: "#001d61"
+  colore_testo: "#c2a800"
+  colonne:
+  - larghezza: 12
+    elementi:
+    - tipo: testo
+      corpo: "### *How might we raise awareness on the importante of taking care of public spaces for young people living in suburbs and neglected neighborhoods in such a way that they understand that shared public spaces belong to them and they can contribute taking care of them?*"
+      colore: "#c2a800"
+- tipo: riga
   colonne:
   - larghezza: 4
     elementi:
