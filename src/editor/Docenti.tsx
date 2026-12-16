@@ -425,9 +425,9 @@ export default function Docenti() {
       <Barra titolo={t('Area docenti')} sotto={t('Corsi, pagine e utenti')} indietro={{ href: '/editor/', testo: t('Area studenti') }} />
       <Schermata>
         {errore && <p className="errore">{errore}</p>}
-        <div className="schede" role="tablist" aria-label={t('Sezioni dell\'area docenti')} onKeyDown={tastiera}>
+        <div className="linguette" role="tablist" aria-label={t('Sezioni dell\'area docenti')} onKeyDown={tastiera}>
           {schede.map((x) => (
-            <button key={x.id} id={`scheda-${x.id}`} type="button" role="tab" className="schede__voce"
+            <button key={x.id} id={`scheda-${x.id}`} type="button" role="tab" className="linguette__voce"
               aria-selected={attiva === x.id} aria-controls={`pannello-${x.id}`} tabIndex={attiva === x.id ? 0 : -1}
               onClick={() => vaiA(x.id)}>{x.nome}</button>
           ))}

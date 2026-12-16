@@ -79,7 +79,10 @@
 .cms .corso { margin-bottom: 48px; }
 .cms .corso h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 4px; }
 .cms .anno h2 { font-size: 14px; font-weight: 600; color: var(--cms-tenue); margin: 20px 0 12px; }
-.cms .schede { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.cms .schede { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+@media (max-width: 1100px) { .cms .schede { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .cms .schede { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .cms .schede { grid-template-columns: 1fr; } }
 .cms .scheda { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--cms-bordo); border-radius: var(--cms-raggio); overflow: hidden; text-decoration: none; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .cms .scheda:hover { border-color: var(--cms-testo); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
 .cms .scheda__immagine { aspect-ratio: 16 / 9; background: var(--cms-fondo); display: grid; place-items: center; overflow: hidden; }
@@ -219,11 +222,11 @@
 .cms .abstract-anno__piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
 
 /* area docenti: schede Corsi / Pagine / Utenti */
-.cms .schede { display: flex; gap: 4px; border-bottom: 1px solid var(--cms-bordo); margin: 0 0 22px; }
-.cms .schede__voce { appearance: none; border: 0; background: none; font: 600 15px var(--cms-font); color: #666; padding: 10px 16px 12px; margin-bottom: -1px; border-bottom: 3px solid transparent; cursor: pointer; }
-.cms .schede__voce:hover { color: var(--cms-testo, #111); }
-.cms .schede__voce[aria-selected="true"] { color: var(--cms-testo, #111); border-bottom-color: var(--cms-rosso); }
-.cms .schede__voce:focus-visible { outline: 2px solid var(--cms-rosso); outline-offset: -2px; border-radius: 4px; }
+.cms .linguette { display: flex; gap: 4px; border-bottom: 1px solid var(--cms-bordo); margin: 0 0 22px; }
+.cms .linguette__voce { appearance: none; border: 0; background: none; font: 600 15px var(--cms-font); color: #666; padding: 10px 16px 12px; margin-bottom: -1px; border-bottom: 3px solid transparent; cursor: pointer; }
+.cms .linguette__voce:hover { color: var(--cms-testo, #111); }
+.cms .linguette__voce[aria-selected="true"] { color: var(--cms-testo, #111); border-bottom-color: var(--cms-rosso); }
+.cms .linguette__voce:focus-visible { outline: 2px solid var(--cms-rosso); outline-offset: -2px; border-radius: 4px; }
 .cms .pannello > .riquadro:first-child { margin-top: 0; }
 /* utenti: aggiunta a sinistra, elenchi a destra */
 .cms .accessi__griglia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px 40px; align-items: start; }
