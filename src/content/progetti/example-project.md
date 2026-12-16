@@ -30,4 +30,5 @@ blocchi:
   - larghezza: 6
     elementi:
     - tipo: immagine
+anteprima: /media/example-project/anteprima/imgi-768-alyssa-chen-ai-facial-recognition-2048x1850.webp
 ---
