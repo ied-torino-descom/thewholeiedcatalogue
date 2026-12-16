@@ -62,11 +62,11 @@ function FontFile({ etichetta, valore, progetto, cambia }: { etichetta: string; 
   );
 }
 
-export default function Stile({ progetto, iniziale, docente = true }: { progetto: string; iniziale: Identita; docente?: boolean }) {
-  const [id, setId] = useState<Identita>({ preset: 'catalogo', ...iniziale });
-  const [stato, setStato] = useState('');
+// stile del progetto: lo salva il pulsante "Salva" in alto, insieme alle impostazioni (Progetto.tsx)
+export default function Stile({ progetto, valore, cambia, docente = true }: { progetto: string; valore: Identita; cambia: (id: Identita) => void; docente?: boolean }) {
+  const id: Identita = { preset: 'catalogo', ...valore };
   const base = PRESET[id.preset] ?? PRESET.catalogo;
-  const imposta = (k: string, v: string) => { setId({ ...id, [k]: v }); setStato('modificato'); };
+  const imposta = (k: string, v: string) => cambia({ ...id, [k]: v });
   const css = useMemo(() => cssIdentita(id as any, (h) => h), [id]);
 
   return (
@@ -111,12 +111,7 @@ export default function Stile({ progetto, iniziale, docente = true }: { progetto
             </details>
           )}
           <div className="modulo__azioni">
-            <button type="button" className="bottone bottone--pieno" disabled={stato === 'salvataggio'} onClick={async () => {
-              setStato('salvataggio');
-              try { await chiedi('identita', { progetto, identita: id }); setStato('salvato'); } catch (e: any) { alert(e.message); setStato('modificato'); }
-            }}>{t('Salva lo stile')}</button>
-            <button type="button" className="bottone" onClick={() => { setId({ preset: id.preset }); setStato('modificato'); }}>{t('Solo punto di partenza')}</button>
-            <span className={stato === 'modificato' ? 'stato stato--attesa' : 'stato'}>{{ modificato: t('Non salvato'), salvataggio: t('Salvataggio…'), salvato: t('Salvato'), '': '' }[stato]}</span>
+            <button type="button" className="bottone" onClick={() => cambia({ preset: id.preset })}>{t('Solo punto di partenza')}</button>
           </div>
         </div>
         <iframe className="stile-anteprima" title={t('Anteprima dello stile')} srcDoc={ANTEPRIMA(css)} />

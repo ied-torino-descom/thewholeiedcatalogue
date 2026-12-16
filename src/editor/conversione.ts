@@ -1,3 +1,4 @@
+import { formatoDa } from './campi';
 // Traduce i blocchi salvati nei file (.md) nel formato dell'editor visivo e viceversa.
 // I testi nei file restano in Markdown; nell'editor diventano HTML modificabile sulla pagina.
 import { marked } from 'marked';
@@ -35,7 +36,7 @@ const fasciaOut = (f: any = {}) => Object.fromEntries(CAMPI_FASCIA.map((k) => [k
 function elementoIn(e: any) {
   switch (e.tipo) {
     case 'testo': return { type: 'Testo', props: { id: nuovoId('testo'), corpo: mdInHtml(e.corpo), stile: e.stile ?? 'normale', font: e.font ?? '', colore: e.colore ?? '', allineamento: e.allineamento ?? '' } };
-    case 'immagine': return { type: 'Immagine', props: { id: nuovoId('immagine'), immagine: e.immagine ?? '', alt: e.alt ?? '', ingrandibile: e.ingrandibile === true ? 'si' : 'no', didascalia: e.didascalia ?? '', proporzione: e.proporzione ?? '', posizione: e.posizione ?? '', zoom: e.zoom ?? 100, link: e.link ?? '' } };
+    case 'immagine': return { type: 'Immagine', props: { id: nuovoId('immagine'), immagine: e.immagine ?? '', alt: e.alt ?? '', ingrandibile: e.ingrandibile === true ? 'si' : 'no', didascalia: e.didascalia ?? '', dimensione: e.dimensione ?? '100', proporzione: e.proporzione ?? '', formato: formatoDa(e.dimensione, e.proporzione), posizione: e.posizione ?? '', zoom: e.zoom ?? 100, link: e.link ?? '' } };
     case 'embed': return { type: 'Video', props: { id: nuovoId('video'), url: e.url ?? '', altezza: e.altezza ?? 0 } };
     case 'pulsante': return { type: 'Pulsante', props: { id: nuovoId('pulsante'), testo: e.testo ?? '', link: e.link ?? '' } };
     case 'spazio': return { type: 'Spazio', props: { id: nuovoId('spazio'), altezza: e.altezza ?? 24 } };
@@ -49,7 +50,7 @@ function elementoOut(c: any) {
   const p = c.props;
   switch (c.type) {
     case 'Testo': return { tipo: 'testo', corpo: htmlInMd(p.corpo), stile: p.stile === 'normale' ? undefined : p.stile, font: p.font, colore: p.colore, allineamento: p.allineamento };
-    case 'Immagine': return { tipo: 'immagine', immagine: p.immagine, alt: p.alt, ingrandibile: p.ingrandibile === 'si' ? true : undefined, didascalia: p.didascalia, proporzione: p.proporzione, posizione: p.posizione && p.posizione !== '50% 50%' ? p.posizione : undefined, zoom: p.zoom && p.zoom > 100 ? p.zoom : undefined, link: p.link };
+    case 'Immagine': return { tipo: 'immagine', immagine: p.immagine, alt: p.alt, ingrandibile: p.ingrandibile === 'si' ? true : undefined, didascalia: p.didascalia, dimensione: p.dimensione && p.dimensione !== '100' ? p.dimensione : undefined, proporzione: p.proporzione, posizione: p.posizione && p.posizione !== '50% 50%' ? p.posizione : undefined, zoom: p.zoom && p.zoom > 100 ? p.zoom : undefined, link: p.link };
     case 'Video': return { tipo: 'embed', url: p.url, altezza: p.altezza || undefined };
     case 'Pulsante': return { tipo: 'pulsante', testo: p.testo, link: p.link };
     case 'Spazio': return { tipo: 'spazio', altezza: p.altezza ?? 24 };
@@ -72,7 +73,7 @@ export function blocchiInPuck(blocchi: any[] = []) {
         },
       };
       case 'testo': return { type: 'TestoSemplice', props: { id: nuovoId('testo'), fascia, corpo: mdInHtml(b.corpo) } };
-      case 'immagine': return { type: 'ImmagineGrande', props: { id: nuovoId('immagine'), fascia, immagine: b.immagine ?? '', alt: b.alt ?? '', ingrandibile: b.ingrandibile === true ? 'si' : 'no', didascalia: b.didascalia ?? '', larghezza: b.larghezza ?? 'piena', dimensione: b.dimensione ?? '100', proporzione: b.proporzione ?? '' } };
+      case 'immagine': return { type: 'ImmagineGrande', props: { id: nuovoId('immagine'), fascia, immagine: b.immagine ?? '', alt: b.alt ?? '', ingrandibile: b.ingrandibile === true ? 'si' : 'no', didascalia: b.didascalia ?? '', larghezza: b.larghezza ?? 'piena', dimensione: b.dimensione ?? '100', proporzione: b.proporzione ?? '', formato: formatoDa(b.dimensione, b.proporzione) } };
       case 'media_testo': return { type: 'MediaTesto', props: { id: nuovoId('media'), fascia, immagine: b.immagine ?? '', alt: b.alt ?? '', ingrandibile: b.ingrandibile === true ? 'si' : 'no', corpo: mdInHtml(b.corpo), lato_immagine: b.lato_immagine ?? 'sinistra' } };
       case 'griglia': return { type: 'Galleria', props: { id: nuovoId('galleria'), fascia, colonne: b.colonne ?? 3, ingrandibile: b.ingrandibile === true ? 'si' : 'no', elementi: (b.elementi ?? []).map((e: any) => ({ immagine: e.immagine ?? '', alt: e.alt ?? '', didascalia: e.didascalia ?? '' })) } };
       case 'embed': return { type: 'VideoGrande', props: { id: nuovoId('video'), fascia, url: b.url ?? '', proporzione: b.proporzione ?? '16:9' } };

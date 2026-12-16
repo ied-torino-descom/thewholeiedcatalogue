@@ -44,7 +44,7 @@ export function StatoPubblicazione() {
   }, [giro]);
 
   if (!ONLINE || !stato) return null;
-  if (stato === 'fatto') return <span className="pubblicazione pubblicazione--fatto" role="status"><Spunta />{t('Pubblicato sul sito')}</span>;
+  if (stato === 'fatto') return <span className="pubblicazione pubblicazione--fatto" role="status"><Spunta />{t('Pubblicato')}</span>;
   if (stato === 'errore') return <span className="pubblicazione pubblicazione--errore" role="status">{t('Pubblicazione non riuscita: avvisa un docente')}</span>;
   return (
     <span className="pubblicazione pubblicazione--corso" role="status" title={t('Le modifiche salvate arrivano sul sito pubblico in qualche minuto. Puoi continuare a lavorare.')}>

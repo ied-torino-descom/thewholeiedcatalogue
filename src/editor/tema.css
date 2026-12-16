@@ -198,7 +198,7 @@
 /* pagina progetto: tutto a tutta larghezza, uno sotto l'altro */
 .cms .colonna-unica { display: grid; gap: 20px; }
 /* campi a sinistra, anteprima a destra; l'ultima riga (1fr) assorbe l'altezza dell'anteprima così i campi restano vicini */
-.cms .campi--impostazioni { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: repeat(5, auto) 1fr; column-gap: 40px; align-items: start; }
+.cms .campi--impostazioni { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: repeat(4, auto) 1fr; column-gap: 40px; align-items: start; }
 .cms .campi--impostazioni > .anteprima { grid-column: 2; grid-row: 1 / 7; }
 .cms .campi--impostazioni > button[type="submit"] { justify-self: start; }
 @media (max-width: 900px) { .cms .campi--impostazioni { grid-template-columns: 1fr; grid-template-rows: none; } .cms .campi--impostazioni > .anteprima { grid-column: auto; grid-row: auto; max-width: 360px; } }
@@ -249,3 +249,21 @@
 .cms .conferma h2 { margin: 0 0 10px; font-size: 19px; }
 .cms .conferma__testo p { margin: 0 0 10px; line-height: 1.45; }
 .cms .conferma__azioni { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+/* link dei pulsanti: esterno o altra pagina */
+.cms .link-modo { display: flex; gap: 14px; margin-bottom: 8px; font-size: 13px; }
+.cms .link-modo__voce { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.cms .campo-link { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--cms-bordo); border-radius: 6px; font: 14px var(--cms-font); background: #fff; }
+
+/* editor di pagina: pulsante per tornare a sinistra della barra di Puck */
+.cms .editor-testata { display: flex; align-items: stretch; background: var(--puck-color-white, #fff); border-bottom: 1px solid var(--puck-color-grey-09, #dcdcdc); }
+.cms .editor-testata__indietro { align-self: center; margin-left: 12px; flex: none; white-space: nowrap; }
+.cms .editor-testata__puck { flex: 1; min-width: 0; }
+.cms .editor-testata__puck > * { border-bottom: 0 !important; }
+.cms .editor-salva { display: inline-flex; align-items: center; gap: 8px; }
+
+/* pulsante Salva della pagina progetto (impostazioni + stile) */
+.cms .editor-stato { font-size: 13px; color: #666; white-space: nowrap; }
+.cms .editor-stato--modificato { color: #c25400; }
+.cms .editor-stato--salvato { color: #18794e; font-weight: 600; }
+.cms .bottone-salva { display: inline-flex; align-items: center; gap: 6px; }

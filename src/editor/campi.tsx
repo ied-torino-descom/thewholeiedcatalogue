@@ -9,7 +9,7 @@ import { Campioni } from './tavolozza';
 const usePuck = createUsePuck();
 
 // progetto della pagina aperta: serve per la libreria immagini
-export const contesto = { progetto: '' };
+export const contesto: { progetto: string; pagine: { titolo: string; url: string }[] } = { progetto: '', pagine: [] };
 
 type Props<T> = { value: T; onChange: (v: T) => void; field: any; name: string; readOnly?: boolean };
 
@@ -29,6 +29,40 @@ export function contrasto(a: string, b: string) {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 }
+// link di un pulsante: un indirizzo esterno, oppure un'altra pagina del progetto (o del sito, fuori dai progetti)
+function CampoLink({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const v = value || '';
+  const interna = contesto.pagine.find((p) => p.url === v);
+  const [modo, setModo] = useState<'esterno' | 'pagina'>(interna || (v.startsWith('/') && !v.startsWith('//')) ? 'pagina' : 'esterno');
+  return (
+    <Etichetta testo={label}>
+      <div className="link-modo" role="radiogroup" aria-label={label}>
+        {([['esterno', t('Link esterno')], ['pagina', t('Altra pagina')]] as const).map(([m, nome]) => (
+          <label key={m} className="link-modo__voce">
+            <input type="radio" name={`modo-${label}`} checked={modo === m} onChange={() => {
+              // passando ad "Altra pagina" propone subito la prima pagina dell'elenco (così il campo resta in quella modalità)
+              setModo(m); onChange(m === 'pagina' ? (contesto.pagine[0]?.url ?? '') : '');
+            }} />{nome}
+          </label>
+        ))}
+      </div>
+      {modo === 'esterno' ? (
+        <input className="campo-link" type="url" inputMode="url" value={v} placeholder="https://…" aria-label={t('Indirizzo')}
+          onChange={(e) => onChange(e.target.value.trim())} />
+      ) : (
+        <select className="campo-link" value={interna ? v : ''} aria-label={t('Pagina')} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{t('Scegli una pagina…')}</option>
+          {contesto.pagine.map((p) => <option key={p.url} value={p.url}>{p.titolo}</option>)}
+        </select>
+      )}
+    </Etichetta>
+  );
+}
+
+export function campoLink(label: string) {
+  return { type: 'custom' as const, label, render: ({ value, onChange }: Props<string>) => <CampoLink label={label} value={value} onChange={onChange} /> };
+}
+
 export function campoColore(label: string, testo = false) {
   return {
     type: 'custom' as const, label,
@@ -93,6 +127,41 @@ export function campoLarghezza(label: string, min: number, max: number) {
 
 // ---------------- proporzione del riquadro
 const PROPORZIONI = () => [['', t('Originale')], ['1/1', t('Quadrato 1:1')], ['4/3', '4:3'], ['3/2', '3:2'], ['16/9', '16:9'], ['21/9', t('Panoramica 21:9')], ['3/4', t('Verticale 3:4')], ['2/3', t('Verticale 2:3')], ['9/16', t('Verticale 9:16')]];
+// ---------------- formato delle immagini: Originale / Small, Medium, Large × orizzontale, verticale, quadrato
+// si salva come "dimensione" (larghezza in %) + "proporzione" (ritaglio): vedi formatoImmagine() in config.tsx
+export const FORMATI_DIM: Record<string, string> = { s: '33', m: '50', l: '100' };
+export const FORMATI_PROP: Record<string, string> = { o: '4/3', v: '3/4', q: '1/1' };
+export function formatoDa(dimensione?: string, proporzione?: string): string {
+  const d = dimensione || '100', p = proporzione || '';
+  if (!p && d === '100') return 'originale';
+  const kd = Object.keys(FORMATI_DIM).find((k) => FORMATI_DIM[k] === d);
+  const kp = Object.keys(FORMATI_PROP).find((k) => FORMATI_PROP[k] === p);
+  return kd && kp ? `${kd}-${kp}` : '';
+}
+export function campoFormato(label: string) {
+  const gruppi: [string, string][] = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']];
+  const forme: [string, string][] = [['o', t('orizzontale')], ['v', t('verticale')], ['q', t('quadrato')]];
+  return {
+    type: 'custom' as const, label,
+    render: ({ value, onChange }: Props<string>) => {
+      const v = value || '';
+      return (
+        <Etichetta testo={label}>
+          <select className="selezione" value={v} aria-label={label} onChange={(e) => onChange(e.target.value)}>
+            {!v && <option value="">{t('Come importata')}</option>}
+            <option value="originale">{t('Originale')}</option>
+            {gruppi.map(([k, nome]) => (
+              <optgroup key={k} label={nome}>
+                {forme.map(([f, fn]) => <option key={f} value={`${k}-${f}`}>{nome} · {fn}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </Etichetta>
+      );
+    },
+  };
+}
+
 export function campoProporzione(label: string) {
   return {
     type: 'custom' as const, label,

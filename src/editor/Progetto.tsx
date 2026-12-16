@@ -34,7 +34,7 @@ function sposta(fasi: Fase[], id: string, cade: Cade): Fase[] {
   return fasi.map((f) => nuovi.get(f.id) ?? f);
 }
 
-function Albero({ dati, setFasi, setVisibile }: { dati: Dati; setFasi: (f: Fase[]) => void; setVisibile: (id: string, nascosta: boolean) => void }) {
+function Albero({ dati, setFasi }: { dati: Dati; setFasi: (f: Fase[]) => void }) {
   const fasi = dati.fasi;
   const [preso, setPreso] = useState<string | null>(null);
   const [cade, setCade] = useState<Cade | null>(null);
@@ -62,7 +62,7 @@ function Albero({ dati, setFasi, setVisibile }: { dati: Dati; setFasi: (f: Fase[
 
   const riga = (f: Fase, livello: number): JSX.Element => (
     <li key={f.id}>
-      <div className={`voce${f.nascosta ? ' voce--nascosta' : ''}`} style={{ paddingLeft: 12 + livello * 28 }} draggable
+      <div className="voce" style={{ paddingLeft: 12 + livello * 28 }} draggable
         data-trascinato={preso === f.id || undefined}
         data-cade={cade?.id === f.id ? cade.dove : undefined}
         onDragStart={(e) => { setPreso(f.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', f.id); }}
@@ -75,10 +75,6 @@ function Albero({ dati, setFasi, setVisibile }: { dati: Dati; setFasi: (f: Fase[
             const titolo = prompt(t('Titolo della sottopagina di "{p}":', { p: f.titolo }));
             if (titolo?.trim()) creaPagina({ tipo: 'fase', progetto: dati.progetto.id, titolo, sotto: f.id }).catch((e) => alert(e.message));
           }}>+</button>
-          <button type="button" className="bottoncino" aria-pressed={!!f.nascosta}
-            title={f.nascosta ? t('Nascosta nel menu laterale: clic per mostrarla') : t('Visibile nel menu laterale: clic per nasconderla')}
-            aria-label={f.nascosta ? t('Mostra "{p}" nel menu', { p: f.titolo }) : t('Nascondi "{p}" dal menu', { p: f.titolo })}
-            onClick={() => setVisibile(f.id, !f.nascosta)}>{f.nascosta ? '⊘' : '👁'}</button>
           <a className="bottone bottone--piccolo" href={`/editor/?pagina=fasi/${f.id}`}>{t('Modifica')}</a>
           <button type="button" className="bottoncino bottoncino--pericolo" title={t('Elimina')} aria-label={t('Elimina la pagina {p}', { p: f.titolo })} onClick={() => elimina(f)}>🗑</button>
         </span>
@@ -104,24 +100,53 @@ function Albero({ dati, setFasi, setVisibile }: { dati: Dati; setFasi: (f: Fase[
 export default function Progetto({ id }: { id: string }) {
   const [dati, setDati] = useState<Dati | null>(null);
   const [errore, setErrore] = useState('');
-  const [stato, setStato] = useState('');
-  const [imp, setImp] = useState({ titolo: '', autori: '', anno: '', anteprima: '', nascosta: false });
+  // impostazioni e stile si salvano insieme con "Salva" in alto; la struttura delle pagine si salva subito
+  const [stato, setStato] = useState<'' | 'modificato' | 'salvataggio' | 'salvato'>('');
+  const [struttura, setStruttura] = useState('');
+  const [imp, setImpVero] = useState({ titolo: '', autori: '', anno: '', anteprima: '', nascosta: false });
+  const [identita, setIdentitaVera] = useState<Record<string, string>>({ preset: 'catalogo' });
+  const [cambiati, setCambiati] = useState({ imp: false, identita: false });
+  const setImp = (v: typeof imp) => { setImpVero(v); setCambiati((c) => ({ ...c, imp: true })); setStato('modificato'); };
+  const setIdentita = (v: Record<string, string>) => { setIdentitaVera(v); setCambiati((c) => ({ ...c, identita: true })); setStato('modificato'); };
+  const statoRef = useRef(stato); statoRef.current = stato;
+  useEffect(() => {
+    const avvisa = (e: BeforeUnloadEvent) => { if (statoRef.current === 'modificato') { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', avvisa);
+    return () => window.removeEventListener('beforeunload', avvisa);
+  }, []);
   const [caricaAnteprima, setCaricaAnteprima] = useState('');
   const fileAnteprima = useRef<HTMLInputElement>(null);
   useEffect(() => {
     chiedi<Dati>('progetto', undefined, `?id=${encodeURIComponent(id)}`).then((d) => {
-      setDati(d); setImp({ titolo: d.progetto.titolo, autori: d.progetto.autori.join(', '), anno: d.progetto.anno, anteprima: d.progetto.anteprima ?? '', nascosta: !!d.progetto.nascosta });
+      setDati(d); setImpVero({ titolo: d.progetto.titolo, autori: d.progetto.autori.join(', '), anno: d.progetto.anno, anteprima: d.progetto.anteprima ?? '', nascosta: !!d.progetto.nascosta });
+      setIdentitaVera({ preset: 'catalogo', ...(d.identita ?? {}) });
     }).catch((e) => setErrore(e.message));
   }, [id]);
 
   const cambiaStruttura = async (fasi: Fase[]) => {
     setDati({ ...dati!, fasi });
-    setStato(t('Salvataggio…'));
+    setStruttura(t('Salvataggio…'));
     try {
       await chiedi('struttura', { progetto: id, voci: fasi.map((f) => ({ id: f.id, sotto: f.sotto, ordine: f.ordine })) });
-      setStato(t('Struttura salvata'));
-    } catch (e: any) { setStato(''); alert(e.message); window.location.reload(); }
+      setStruttura(t('Ordine delle pagine salvato'));
+    } catch (e: any) { setStruttura(''); alert(e.message); window.location.reload(); }
   };
+
+  const salva = async () => {
+    if (!imp.titolo.trim()) { alert(t('Il progetto ha bisogno di un nome.')); return; }
+    setStato('salvataggio');
+    try {
+      if (cambiati.imp) {
+        await chiedi('impostazioni', { progetto: id, ...imp });
+        await chiedi('visibilita', { c: 'progetti', id, nascosta: imp.nascosta });
+        setDati((d) => d && ({ ...d, progetto: { ...d.progetto, titolo: imp.titolo, anno: imp.anno } }));
+      }
+      if (cambiati.identita) await chiedi('identita', { progetto: id, identita });
+      setCambiati({ imp: false, identita: false });
+      setStato('salvato');
+    } catch (e: any) { setStato('modificato'); alert(`${t('Non sono riuscito a salvare')}: ${e.message}`); }
+  };
+  const etichetta = { '': '', modificato: t('Modifiche non salvate'), salvataggio: t('Salvataggio…'), salvato: t('Salvato') }[stato];
 
   if (errore) return <><Barra titolo={t('Progetto')} indietro={{ href: '/editor/', testo: t('Area studenti') }} /><Schermata><p className="errore">{errore}</p></Schermata></>;
   if (!dati) return <><Barra titolo={t('Progetto')} indietro={{ href: '/editor/', testo: t('Area studenti') }} /><Schermata><p className="tenue">{t('Caricamento…')}</p></Schermata></>;
@@ -131,27 +156,29 @@ export default function Progetto({ id }: { id: string }) {
       <Barra titolo={dati.progetto.titolo} sotto={dati.anni.find((a) => a.id === dati.progetto.anno)?.titolo}
         indietro={{ href: '/editor/', testo: t('Area studenti') }}
         sito={`/progetti/${id}/`}
-        azioni={<span className="stato" role="status">{stato}</span>} />
+        azioni={
+          <span className="editor-salva">
+            <span className={`editor-stato editor-stato--${stato || 'vuoto'}`} role="status">{etichetta}</span>
+            <button type="button" className="bottone bottone--pieno bottone-salva" disabled={stato === 'salvataggio'} onClick={salva}>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a1 2 0 0 1 1-2z M8 3v5h7V3 M7 21v-7h10v7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+              {t('Salva')}
+            </button>
+          </span>
+        } />
       <Schermata>
         <div className="colonna-unica">
           <section className="riquadro">
             <h2>{t('Pagine del progetto')}</h2>
             <p className="tenue">{t('Trascina una pagina per cambiarne l\'ordine. Lasciala al centro di un\'altra per farla diventare una sua sottopagina.')}</p>
-            <Albero dati={dati} setFasi={cambiaStruttura} setVisibile={async (fid, nascosta) => {
-              setDati({ ...dati, fasi: dati.fasi.map((f) => (f.id === fid ? { ...f, nascosta } : f)) });
-              try { await chiedi('visibilita', { c: 'fasi', id: fid, nascosta }); setStato(nascosta ? t('Pagina nascosta nel menu') : t('Pagina visibile nel menu')); } catch (e: any) { alert(e.message); }
-            }} />
+            <Albero dati={dati} setFasi={cambiaStruttura} />
+            {struttura && <p className="tenue" role="status">{struttura}</p>}
             <Aggiungi etichetta={t('Nuova pagina')} campi={[{ nome: 'titolo', segnaposto: t('Titolo della pagina'), obbligatorio: true }]}
               invia={(v) => creaPagina({ tipo: 'fase', progetto: id, titolo: v.titolo })} />
           </section>
 
           <section className="riquadro">
             <h2>{t('Impostazioni')}</h2>
-            <form className="campi campi--impostazioni" onSubmit={async (e) => {
-              e.preventDefault();
-              try { await chiedi('impostazioni', { progetto: id, ...imp }); await chiedi('visibilita', { c: 'progetti', id, nascosta: imp.nascosta }); setDati({ ...dati, progetto: { ...dati.progetto, titolo: imp.titolo, anno: imp.anno } }); setStato(t('Impostazioni salvate')); }
-              catch (x: any) { alert(x.message); }
-            }}>
+            <form className="campi campi--impostazioni" onSubmit={(e) => { e.preventDefault(); salva(); }}>
               <label>{t('Nome del progetto')}<input value={imp.titolo} onChange={(e) => setImp({ ...imp, titolo: e.target.value })} required /></label>
               <label>{t('Autori')} <span className="tenue">({t('separati da virgola')})</span><textarea rows={3} value={imp.autori} onChange={(e) => setImp({ ...imp, autori: e.target.value })} /></label>
               <label>{t('Corso e anno')}<select value={imp.anno} onChange={(e) => setImp({ ...imp, anno: e.target.value })}>
@@ -172,12 +199,11 @@ export default function Progetto({ id }: { id: string }) {
                   setCaricaAnteprima(t('Caricamento…'));
                   try {
                     const j = await carica(f, id, 'anteprima');
-                    setImp({ ...imp, anteprima: j.percorso }); setStato(t('Anteprima caricata: ricordati di salvare'));
+                    setImp({ ...imp, anteprima: j.percorso });
                   } catch (x: any) { alert(x.message); } finally { setCaricaAnteprima(''); e.target.value = ''; }
                 }} />
               </div>
               <label className="interruttore"><input type="checkbox" checked={!imp.nascosta} onChange={(e) => setImp({ ...imp, nascosta: !e.target.checked })} /> {t('Mostra il progetto nel menu laterale')}</label>
-              <button type="submit" className="bottone bottone--pieno">{t('Salva impostazioni')}</button>
             </form>
             <p className="tenue">{t('La copertina si cambia nella pagina principale; font e colori qui sotto, in Stile del progetto.')} <a href={`/editor/?pagina=progetti/${id}`}>{t('Apri la pagina principale')}</a></p>
             <hr />
@@ -189,7 +215,7 @@ export default function Progetto({ id }: { id: string }) {
             }}>{t('Elimina il progetto')}</button>
           </section>
         </div>
-        <div id="stile"><Stile progetto={id} iniziale={dati.identita} /></div>
+        <div id="stile"><Stile progetto={id} valore={identita} cambia={setIdentita} /></div>
       </Schermata>
     </>
   );

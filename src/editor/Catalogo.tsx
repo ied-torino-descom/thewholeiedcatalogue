@@ -1,6 +1,6 @@
 // Prima schermata: corsi, anni e progetti (l'ordine dei progetti si cambia nell'area docenti)
 import { useEffect, useState } from 'react';
-import { chiedi, creaPagina, chiEntra, type Io } from './api';
+import { chiedi, vai, chiEntra, type Io } from './api';
 import { Barra, Schermata, Aggiungi } from './Barra';
 import { t } from './lingua';
 
@@ -24,7 +24,11 @@ function Progetti({ anno }: { anno: Anno }) {
       <div className="scheda scheda--nuova">
         <Aggiungi etichetta={t('Nuovo progetto')}
           campi={[{ nome: 'titolo', segnaposto: t('Nome del progetto'), obbligatorio: true }, { nome: 'autori', segnaposto: t('Autori, separati da virgola') }]}
-          invia={(v) => creaPagina({ tipo: 'progetto', anno: anno.id, titolo: v.titolo, autori: v.autori })} />
+          invia={async (v) => {
+            // crea il progetto (con la sua pagina principale) e apre subito impostazioni e stile
+            const j = await chiedi<{ col: string; id: string }>('nuova', { tipo: 'progetto', anno: anno.id, titolo: v.titolo, autori: v.autori });
+            vai(`?progetto=${j.id}`);
+          }} />
       </div>
     </div>
   );

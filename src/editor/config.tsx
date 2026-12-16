@@ -6,7 +6,7 @@ import dati from '../lib/identita-dati.json';
 import { cssIdentita } from '../lib/identita';
 import { t } from './lingua';
 import { Campioni } from './tavolozza';
-import { campoColore, campoCursore, campoLarghezza, campoImmagine, campoProporzione, campoPunto, campoAllegato } from './campi';
+import { campoLink, campoFormato, formatoDa, FORMATI_DIM, FORMATI_PROP, campoColore, campoCursore, campoLarghezza, campoImmagine, campoPunto, campoAllegato } from './campi';
 
 const FONT: Record<string, string> = dati.font;
 const PRESET = dati.preset as Record<string, { nome: string }>;
@@ -115,6 +115,14 @@ const campoIngrandibile = () => ({ type: 'radio' as const, label: t('Si può ing
 // colonne uguali su 12: con 5 colonne restano 2 parti, che diventano un margine iniziale
 const LARGHEZZE: Record<number, number[]> = { 1: [12], 2: [6, 6], 3: [4, 4, 4], 4: [3, 3, 3, 3], 5: [2, 2, 2, 2, 2], 6: [2, 2, 2, 2, 2, 2] };
 let nId = 0;
+// il campo "Formato" delle immagini scrive larghezza (dimensione) e ritaglio (proporzione)
+function formatoImmagine(data: any, { changed }: any) {
+  const p = data.props;
+  if (!changed?.formato || !p.formato) return { ...data, props: { ...p, formato: formatoDa(p.dimensione, p.proporzione) } };
+  if (p.formato === 'originale') return { ...data, props: { ...p, dimensione: '100', proporzione: '' } };
+  const [d, f] = String(p.formato).split('-');
+  return { ...data, props: { ...p, dimensione: FORMATI_DIM[d] ?? '100', proporzione: FORMATI_PROP[f] ?? '' } };
+}
 function dividiColonne(data: any, { changed }: any) {
   const p = data.props;
   const attuali: any[] = p.colonne ?? [];
@@ -145,14 +153,13 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
     root: {
       fields: {
         titolo: { type: 'text', label: home ? t('Nome nel menu') : tp === 'corso' ? t('Nome del corso') : t('Titolo della pagina') },
-        ...(catalogo ? (home ? {} : { sottotitolo: { type: 'text', label: t('Sottotitolo') } }) : {
-          sottotitolo: { type: 'text', label: t('Sottotitolo') },
-          intestazione: { type: 'radio', label: t('Intestazione'), options: [{ label: t('Automatica'), value: 'automatica' }, { label: t('Nessuna (la costruisco io)'), value: 'nessuna' }] },
-        }),
+        // nelle pagine dei progetti non si sceglie il tipo di intestazione: restano immagine (facoltativa) e colori
+        ...(home ? {} : { sottotitolo: { type: 'text', label: t('Sottotitolo') } }),
         copertina: campoImmagine(tipo === 'progetto' ? t('Copertina della pagina') : t('Copertina')),
         testata_sfondo: campoColore(t('Intestazione: colore di sfondo')),
         testata_testo: campoColore(t('Intestazione: colore del testo')),
-        ...(home ? {} : { nascosta_menu: { type: 'radio', label: t('Nel menu laterale'), options: [{ label: t('Visibile'), value: false }, { label: t('Nascosta'), value: true }] } }),
+        // le pagine dei progetti sono sempre visibili nel menu: la scelta resta solo per le pagine del catalogo
+        ...(catalogo && !home ? { nascosta_menu: { type: 'radio', label: t('Nel menu laterale'), options: [{ label: t('Visibile'), value: false }, { label: t('Nascosta'), value: true }] } } : {}),
         ...(tipo === 'progetto' ? {
           identita: {
             type: 'object', label: t('Identità del progetto (vale per tutte le sue pagine)'), collapsible: true, defaultExpanded: false,
@@ -282,21 +289,22 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
           immagine: campoImmagine(t('Immagine')),
           alt: campoAlt,
           ingrandibile: campoIngrandibile(),
-          proporzione: campoProporzione(t('Forma del riquadro')),
+          formato: campoFormato(t('Formato')),
           posizione: campoPunto(t('Punto focale')),
           zoom: campoCursore(t('Ingrandimento'), 100, 300, '%', 5),
           didascalia: { type: 'text', label: t('Didascalia') },
-          link: { type: 'text', label: t('Link (facoltativo)') },
+          link: campoLink(t('Link (facoltativo)')),
         } as any,
-        defaultProps: { immagine: '', alt: '', ingrandibile: 'no', didascalia: '', proporzione: '', posizione: '', zoom: 100, link: '' } as any,
-        render: ({ immagine, alt, didascalia, proporzione, posizione, zoom, puck }: any) => {
+        resolveData: formatoImmagine,
+        defaultProps: { immagine: '', alt: '', ingrandibile: 'no', didascalia: '', formato: 'originale', dimensione: '100', proporzione: '', posizione: '', zoom: 100, link: '' } as any,
+        render: ({ immagine, alt, didascalia, dimensione, proporzione, posizione, zoom, puck }: any) => {
           if (!immagine) return <div ref={puck.dragRef}><Vuoto testo={t('Immagine: sceglila nel pannello a destra')} /></div>;
           const r = rapporto(proporzione);
           const pos = pulisci(posizione) || '50% 50%';
           const z = zoom && zoom > 100 ? zoom / 100 : null;
           const style: any = r ? { aspectRatio: r, objectFit: 'cover', objectPosition: pos, ...(z ? { transform: `scale(${z})`, transformOrigin: pos } : {}) } : undefined;
           return (
-            <figure ref={puck.dragRef} className={`el-immagine${z && r ? ' el-immagine--zoom' : ''}`}>
+            <figure ref={puck.dragRef} className={`el-immagine${z && r ? ' el-immagine--zoom' : ''}`} style={dimensione && dimensione !== '100' ? { width: `${dimensione}%`, marginInline: 'auto' } : undefined}>
               <img src={immagine} alt={alt ?? ''} style={style} draggable={false} />
               {didascalia && <figcaption>{didascalia}</figcaption>}
             </figure>
@@ -322,7 +330,7 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
       Pulsante: {
         label: t('Pulsante'),
         inline: true,
-        fields: { testo: { type: 'text', label: t('Testo'), contentEditable: true }, link: { type: 'text', label: t('Link') } } as any,
+        fields: { testo: { type: 'text', label: t('Testo'), contentEditable: true }, link: campoLink(t('Link')) } as any,
         defaultProps: { testo: t('Scopri di più'), link: '' } as any,
         render: ({ testo, puck }: any) => <p ref={puck.dragRef} className="el-pulsante"><a onClick={(e) => e.preventDefault()}>{testo}</a></p>,
       },
@@ -398,13 +406,13 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
           immagine: campoImmagine(t('Immagine')),
           alt: campoAlt,
           ingrandibile: campoIngrandibile(),
-          dimensione: { type: 'select', label: t('Dimensione'), options: [['25', t('Un quarto')], ['33', t('Un terzo')], ['50', t('Metà')], ['66', t('Due terzi')], ['75', t('Tre quarti')], ['100', t('Intera')]].map(([value, label]) => ({ value, label })) },
+          formato: campoFormato(t('Formato')),
           larghezza: { type: 'select', label: t('Larghezza massima'), options: [{ label: t('Area dei contenuti'), value: 'piena' }, { label: t('Come il testo'), value: 'testo' }, { label: t('Da bordo a bordo'), value: 'bordo' }] },
-          proporzione: campoProporzione(t('Forma del riquadro')),
           didascalia: { type: 'text', label: t('Didascalia') },
           fascia: campiFascia,
         } as any,
-        defaultProps: { immagine: '', ingrandibile: 'no', dimensione: '100', larghezza: 'piena', proporzione: '', didascalia: '', fascia: fasciaVuota } as any,
+        resolveData: formatoImmagine,
+        defaultProps: { immagine: '', ingrandibile: 'no', formato: 'originale', dimensione: '100', larghezza: 'piena', proporzione: '', didascalia: '', fascia: fasciaVuota } as any,
         render: ({ immagine, alt, dimensione, larghezza, proporzione, didascalia, fascia, puck }: any) => {
           const a = attrFascia('immagine', fascia);
           const r = rapporto(proporzione);

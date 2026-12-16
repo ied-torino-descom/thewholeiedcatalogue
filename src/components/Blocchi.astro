@@ -127,7 +127,7 @@ const valido = (c?: string) => !!c && /^#[0-9a-f]{3,8}$/i.test(c);
                     const z = e.zoom && e.zoom > 100 ? e.zoom / 100 : null;
                     const img = <img src={href(e.immagine)} alt={e.alt ?? (e.link ? (e.didascalia || 'Apri il collegamento') : '')} loading="lazy" data-ingrandibile={e.ingrandibile === true ? '' : undefined} style={r ? `aspect-ratio:${r};object-fit:cover;object-position:${pos}${z ? `;transform:scale(${z});transform-origin:${pos}` : ''}` : ''} />;
                     return (
-                      <figure class={`el-immagine${z && r ? ' el-immagine--zoom' : ''}`}>
+                      <figure class={`el-immagine${z && r ? ' el-immagine--zoom' : ''}`} style={e.dimensione && e.dimensione !== '100' ? `width:${e.dimensione}%;margin-inline:auto` : undefined}>
                         {e.link ? <a href={e.link}>{img}</a> : img}
                         {e.didascalia && <figcaption>{e.didascalia}</figcaption>}
                       </figure>

@@ -163,12 +163,11 @@ export async function avviaPubblicazione(env) {
   if (!r.ok) throw new ErroreGitHub('avvio pubblicazione', r.status);
 }
 
-export async function statoPubblicazione(env) {
-  const j = await json(env, `/repos/${env.GITHUB_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1&branch=${RAMO(env)}`, { cosa: 'stato pubblicazione' });
-  const x = j.workflow_runs?.[0];
-  if (!x) return null;
-  // stato: queued / in_progress / completed (+ esito: success / failure / cancelled)
-  return { stato: x.status, esito: x.conclusion, creata: x.created_at, iniziata: x.run_started_at ?? x.created_at, aggiornata: x.updated_at, commit: x.head_sha, indirizzo: x.html_url };
+// ultime costruzioni del sito, la più recente per prima
+// stato: queued / in_progress / completed (+ esito: success / failure / cancelled)
+export async function ultimePubblicazioni(env) {
+  const j = await json(env, `/repos/${env.GITHUB_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=10&branch=${RAMO(env)}`, { cosa: 'stato pubblicazione' });
+  return (j.workflow_runs ?? []).map((x) => ({ stato: x.status, esito: x.conclusion, creata: x.created_at, iniziata: x.run_started_at ?? x.created_at, aggiornata: x.updated_at, commit: x.head_sha, indirizzo: x.html_url }));
 }
 
 // file caricato ma non ancora sul sito: lo leggiamo dal repository (pubblico)

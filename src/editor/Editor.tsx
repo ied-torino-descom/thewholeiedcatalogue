@@ -12,7 +12,7 @@ import './editor.css';
 import Catalogo from './Catalogo';
 import Progetto from './Progetto';
 import Docenti from './Docenti';
-import { chiedi, creaPagina, ONLINE } from './api';
+import { chiedi, ONLINE } from './api';
 import { creaConfig } from './config';
 import { paginaInPuck, puckInPagina } from './conversione';
 import { contesto } from './campi';
@@ -77,6 +77,13 @@ const CSS_TELA = `
   /* spazio in fondo alla pagina dove lasciare i blocchi da aggiungere in coda */
   .editor-radice { padding-bottom: 8px; }
   .editor-radice::after { content: '${t('Trascina qui un blocco per aggiungerlo in fondo alla pagina').replace(/'/g, "\\'")}'; display: block; margin: 24px 48px 40px; padding: 36px 16px; border: 2px dashed rgba(0,0,0,.18); border-radius: 12px; text-align: center; font: 14px/1.4 system-ui, sans-serif; color: rgba(0,0,0,.45); }
+  /* un blocco lasciato sulla pagina fuori da una sezione ha lo stesso margine laterale delle sezioni
+     (sul sito diventa una sezione da una colonna) */
+  .editor-radice > :not(section):not([data-puck-line-placeholder]) { box-sizing: border-box; width: auto; max-width: none; margin: 20px max(48px, calc((100% - 980px) / 2)); }
+  @media (max-width: 1024px) { .editor-radice > :not(section):not([data-puck-line-placeholder]) { margin-left: 28px; margin-right: 28px; } }
+  @media (max-width: 640px) { .editor-radice > :not(section):not([data-puck-line-placeholder]) { margin-left: 20px; margin-right: 20px; } }
+  /* trascinando un blocco: al posto della sola linea, un rettangolo rosso tratteggiato dove andrà a finire */
+  [data-puck-line-placeholder] { --puck-line-placeholder-width: 44px; background: rgba(227, 6, 19, .07) !important; border: 2px dashed #e30613; border-radius: 8px !important; box-sizing: border-box; z-index: 5 !important; }
   .editor-automatico { padding: 40px 24px; border: 2px dashed rgba(0,0,0,.2); border-radius: 10px; text-align: center; font: 15px/1.5 system-ui, sans-serif; color: rgba(0,0,0,.6); }
 `;
 
@@ -127,6 +134,7 @@ function Pagina({ col, id }: { col: 'progetti' | 'fasi' | 'catalogo'; id: string
     chiedi('pagina', undefined, `?c=${col}&id=${encodeURIComponent(id)}`)
       .then((j) => {
         contesto.progetto = j.progetto;
+        contesto.pagine = j.pagine ?? [];
         tavolozzaDaIdentita = col !== 'catalogo';
         impostaTavolozza(col === 'catalogo' ? TEMA_IED() : coloriIdentita(j.identita));
         setR(j); setTimeout(() => { caricato = true; }, 1500);
@@ -150,19 +158,21 @@ function Pagina({ col, id }: { col: 'progetti' | 'fasi' | 'catalogo'; id: string
     iframe: Tela as any,
     // barra delle azioni compatta, senza il nome dell'elemento: copre meno il testo vicino
     actionBar: ({ children, parentAction, dragHandle }: any) => <ActionBar>{dragHandle}{parentAction}{children}</ActionBar>,
+    // barra in alto: "← Pagine del progetto" (o "Area docenti") a sinistra, poi la barra di Puck
+    header: ({ children }: any) => (
+      <div className="editor-testata">
+        <a className="bottone editor-testata__indietro" href={indietro.href}>← {indietro.testo}</a>
+        <div className="editor-testata__puck">{children}</div>
+      </div>
+    ),
+    // a destra: pubblicazione, sito, lingua, uscita; "Salvato" subito accanto a "Salva"
     headerActions: () => (
       <>
-        <EtichettaStato />
         <StatoPubblicazione />
-        <a className="bottone" href={indietro.href}>← {indietro.testo}</a>
-        {col !== 'catalogo' && <button type="button" className="bottone" onClick={() => {
-          const titolo = window.prompt(t('Titolo della nuova pagina di questo progetto:'));
-          if (titolo?.trim()) creaPagina({ tipo: 'fase', progetto: contesto.progetto, titolo }).catch((e) => alert(e.message));
-        }}>+ {t('Nuova pagina')}</button>}
         <a className="bottone" href={url} target="_blank" rel="noopener">{t('Vedi sul sito')} ↗</a>
         <SceltaLingua />
         <Uscita />
-        <BottoneSalva onSalva={salva} />
+        <span className="editor-salva"><EtichettaStato /><BottoneSalva onSalva={salva} /></span>
       </>
     ),
   }), [url, indietro.href]);

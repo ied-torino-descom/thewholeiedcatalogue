@@ -35,6 +35,7 @@ const elemento = z.discriminatedUnion('tipo', [
     alt: opt(z.string()),           // testo alternativo per chi non vede l'immagine
     ingrandibile: opt(z.boolean()), // true: pulsante per vederla intera (di base no)
     proporzione: opt(z.string()),   // "originale" o es. "4/3", "132/171"
+    dimensione: opt(z.enum(['25', '33', '50', '66', '75', '100'])),  // larghezza nella colonna (Small 33, Medium 50)
     posizione: opt(z.string()),     // punto di ritaglio, es. "50% 30%"
     zoom: opt(z.number()),          // ingrandimento dentro il riquadro, 100 = nessuno
     link: opt(z.string()),

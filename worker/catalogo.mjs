@@ -101,11 +101,11 @@ export class Catalogo extends DurableObject {
     return new Response(`{"base":${this.baseJSON},"modifiche":${JSON.stringify(modifiche)}}`, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
 
-  registra(percorso, tipo, testo, peso, ruolo) {
+  registra(percorso, tipo, testo, peso, ruolo, quando = Date.now()) {
     const v = (this.sql.exec('SELECT versione FROM modifiche WHERE percorso = ?', percorso).toArray()[0]?.versione ?? 0) + 1;
     this.sql.exec(`INSERT INTO modifiche (percorso, tipo, testo, peso, quando, ruolo, versione, inviata) VALUES (?, ?, ?, ?, ?, ?, ?, 0)
       ON CONFLICT(percorso) DO UPDATE SET tipo = excluded.tipo, testo = excluded.testo, peso = excluded.peso, quando = excluded.quando, ruolo = excluded.ruolo, versione = excluded.versione, inviata = 0`,
-      percorso, tipo, testo ?? null, peso ?? 0, Date.now(), ruolo, v);
+      percorso, tipo, testo ?? null, peso ?? 0, quando, ruolo, v);
   }
 
   async programma() {
@@ -122,15 +122,17 @@ export class Catalogo extends DurableObject {
       if (!puoScrivere(ruolo, percorso, { elimina: testo === null })) throw new Error(`Non puoi modificare ${percorso.replace(/^src\/content\//, '')}`);
       if (testo !== null) controllaPagina(testo);
     }
+    // il "biglietto" è l'ora esatta registrata per queste modifiche: serve all'indicatore della pubblicazione
+    const ora = Date.now();
     for (const [percorso, testo] of voci) {
       if (testo === null) {
         this.sql.exec('DELETE FROM pezzi WHERE percorso = ?', percorso);
-        if (this.esisteSuGithub(percorso)) this.registra(percorso, 'via', null, 0, ruolo);
+        if (this.esisteSuGithub(percorso)) this.registra(percorso, 'via', null, 0, ruolo, ora);
         else this.sql.exec('DELETE FROM modifiche WHERE percorso = ?', percorso);
-      } else this.registra(percorso, 'testo', testo, testo.length, ruolo);
+      } else this.registra(percorso, 'testo', testo, testo.length, ruolo, ora);
     }
     await this.programma();
-    return { ok: true, biglietto: Date.now() };
+    return { ok: true, biglietto: ora };
   }
 
   // file caricato: arriva già in base64 dal browser (che ha anche rimpicciolito le immagini)
@@ -148,9 +150,10 @@ export class Catalogo extends DurableObject {
     if (!puoScrivere(ruolo, percorso)) throw new Error('Non puoi caricare qui');
     this.sql.exec('DELETE FROM pezzi WHERE percorso = ?', percorso);
     for (let n = 0, j = 0; j < b64.length; n++, j += PEZZO) this.sql.exec('INSERT INTO pezzi (percorso, n, dati) VALUES (?, ?, ?)', percorso, n, b64.slice(j, j + PEZZO));
-    this.registra(percorso, 'file', null, peso, ruolo);
+    const ora = Date.now();
+    this.registra(percorso, 'file', null, peso, ruolo, ora);
     await this.programma();
-    return { percorso: `/media/${q.p}/${cartella}/${nome}`, peso, biglietto: Date.now() };
+    return { percorso: `/media/${q.p}/${cartella}/${nome}`, peso, biglietto: ora };
   }
 
   b64Di(percorso) {
@@ -233,14 +236,15 @@ export class Catalogo extends DurableObject {
     return percorso in (this.base?.file ?? {}) || !this.base;
   }
 
-  // stato della costruzione del sito su GitHub: lo chiediamo al massimo ogni 10 secondi, anche se lo chiedono in tanti
-  async costruzione() {
-    if (this.ultimaCostruzione && Date.now() - this.ultimaCostruzione.letta < 10000) return this.ultimaCostruzione.dati;
-    let dati = this.ultimaCostruzione?.dati ?? null;
-    try { dati = await gh.statoPubblicazione(this.env); } catch { /* GitHub non risponde: teniamo l'ultimo stato */ }
-    this.ultimaCostruzione = { letta: Date.now(), dati };
+  // ultime costruzioni del sito su GitHub (la più recente per prima): le chiediamo al massimo ogni 10 secondi, anche se le chiedono in tanti
+  async costruzioni() {
+    if (this.ultimeCostruzioni && Date.now() - this.ultimeCostruzioni.letta < 10000) return this.ultimeCostruzioni.dati;
+    let dati = this.ultimeCostruzioni?.dati ?? [];
+    try { dati = await gh.ultimePubblicazioni(this.env); } catch { /* GitHub non risponde: teniamo l'ultimo stato */ }
+    this.ultimeCostruzioni = { letta: Date.now(), dati };
     return dati;
   }
+  async costruzione() { return (await this.costruzioni())[0] ?? null; }
 
   // le mie modifiche (salvate fino al momento "da") sono sul sito?
   //   attesa: ancora nella sala d'attesa · corso: su GitHub, sito in costruzione · fatto: sul sito · errore
@@ -250,13 +254,15 @@ export class Catalogo extends DurableObject {
     if (ferme) return { stato: 'attesa', prossimoInvio: await this.ctx.storage.getAlarm() };
     const invio = JSON.parse(this.kv('invii') ?? '[]').find((x) => x.fino >= da)?.ora ?? Number(this.kv('ultimo_invio') ?? 0);
     if (!invio) return { stato: 'fatto' };
-    const c = await this.costruzione();
-    // la costruzione giusta è una partita dopo l'invio (qualche secondo di margine)
-    if (!c || Date.parse(c.creata) < invio - 3000) return { stato: 'corso' };
-    if (c.stato !== 'completed') return { stato: 'corso' };
-    if (c.esito === 'success') return { stato: 'fatto', quando: c.aggiornata };
-    if (c.esito === 'cancelled') return { stato: 'corso' }; // ne è partita (o ne partirà) una più recente
-    return { stato: 'errore' };
+    // contano le costruzioni partite dopo l'invio (qualche secondo di margine): ognuna costruisce tutto
+    // il sito com'era in quel momento, quindi basta che una sia riuscita
+    const dopo = (await this.costruzioni()).filter((c) => Date.parse(c.creata) >= invio - 3000);
+    const riuscita = dopo.find((c) => c.stato === 'completed' && c.esito === 'success');
+    if (riuscita) return { stato: 'fatto', quando: riuscita.aggiornata };
+    if (dopo.some((c) => c.stato !== 'completed')) return { stato: 'corso' };
+    if (dopo.some((c) => c.stato === 'completed' && c.esito === 'failure')) return { stato: 'errore' };
+    return { stato: 'corso' }; // la costruzione non è ancora partita
+
   }
 
   async stato() {
@@ -299,7 +305,7 @@ export class Catalogo extends DurableObject {
           if (ruolo !== 'admin') return errore('Solo per admin', 403);
           await this.invia({ saltaCostruzione: true });
           await gh.avviaPubblicazione(this.env);
-          this.ultimaCostruzione = null;
+          this.ultimeCostruzioni = null;
           return json({ ok: true, avviata: Date.now() });
         }
       }

@@ -98,12 +98,28 @@ export function creaOperazioni(archivio) {
     return { progetto: { id, titolo: p.titolo, autori: p.autori ?? [], anno: p.anno, copertina: p.copertina, anteprima: p.anteprima ?? '', nascosta: !!p.nascosta_menu }, identita: p.identita ?? { preset: 'catalogo' }, fasi, anni };
   }
 
+  // pagine a cui si può collegare un pulsante: quelle del progetto, oppure quelle del sito (fuori dai progetti)
+  async function pagineCollegabili(pid) {
+    if (pid) {
+      const prog = (await leggi('progetti', pid)).doc.toJS();
+      const fasi = (await tutte('fasi')).filter((f) => f.progetto === pid).sort((a, b) => (a.ordine ?? 99) - (b.ordine ?? 99));
+      return [{ titolo: prog.titolo, url: `/progetti/${pid}/` }, ...fasi.map((f) => ({ titolo: f.titolo, url: `/progetti/${pid}/${f.id}/` }))];
+    }
+    const cat = (await tutte('catalogo')).filter((c) => c.id !== 'home-page-en').sort((a, b) => (a.ordine ?? 99) - (b.ordine ?? 99));
+    const corsi = cat.filter((c) => c.tipo_pagina === 'corso');
+    return [
+      ...cat.filter((c) => c.id === 'home-page').map((c) => ({ titolo: c.titolo, url: '/' })),
+      ...corsi.flatMap((c) => [{ titolo: c.titolo, url: `/${c.id}/` }, ...cat.filter((a) => a.tipo_pagina === 'anno' && a.genitore === c.id).map((a) => ({ titolo: `${c.titolo} · ${a.titolo}`, url: `/${c.id}/#${a.id}` }))]),
+      ...cat.filter((c) => c.id !== 'home-page' && !['corso', 'anno'].includes(c.tipo_pagina)).map((c) => ({ titolo: c.titolo, url: `/${c.id}/` })),
+    ];
+  }
+
   async function pagina(col, id) {
     const dati = (await leggi(col, id)).doc.toJS();
-    if (col === 'catalogo') return { dati, progetto: id, titoloProgetto: '', autori: [], identita: { preset: 'catalogo' } };
+    if (col === 'catalogo') return { dati, progetto: id, titoloProgetto: '', autori: [], identita: { preset: 'catalogo' }, pagine: await pagineCollegabili('') };
     const pid = col === 'progetti' ? id : dati.progetto;
     const prog = (await leggi('progetti', pid)).doc.toJS();
-    return { dati, progetto: pid, titoloProgetto: prog.titolo, autori: prog.autori ?? [], identita: prog.identita ?? { preset: 'catalogo' } };
+    return { dati, progetto: pid, titoloProgetto: prog.titolo, autori: prog.autori ?? [], identita: prog.identita ?? { preset: 'catalogo' }, pagine: await pagineCollegabili(pid) };
   }
 
   // ---------------- scrittura

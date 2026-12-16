@@ -38,7 +38,7 @@ export async function albero() {
   for (const e of prog)
     perId.set(key('progetto', e.id), { id: e.id, titolo: e.data.titolo, url: urlProgetto(e.id), ordine: e.data.ordine, tipo: 'progetto', figli: [], progetto: e.id, copertina: e.data.anteprima ?? e.data.copertina, nascosto: e.data.nascosta_menu });
   for (const e of fasi)
-    perId.set(key('fase', e.id), { id: e.id, titolo: e.data.titolo, url: urlFase(e.data.progetto, e.id), ordine: e.data.ordine, tipo: 'fase', figli: [], progetto: e.data.progetto, copertina: e.data.copertina, nascosto: e.data.nascosta_menu });
+    perId.set(key('fase', e.id), { id: e.id, titolo: e.data.titolo, url: urlFase(e.data.progetto, e.id), ordine: e.data.ordine, tipo: 'fase', figli: [], progetto: e.data.progetto, copertina: e.data.copertina });  // le pagine dei progetti sono sempre visibili
 
   const radici: Nodo[] = [];
   const attacca = (figlio: Nodo, padre?: Nodo) => {
