@@ -5,6 +5,7 @@ import { TextStyle, Color } from '@tiptap/extension-text-style';
 import dati from '../lib/identita-dati.json';
 import { cssIdentita } from '../lib/identita';
 import { t } from './lingua';
+import { Campioni } from './tavolozza';
 import { campoColore, campoCursore, campoLarghezza, campoImmagine, campoProporzione, campoPunto, campoAllegato } from './campi';
 
 const FONT: Record<string, string> = dati.font;
@@ -92,13 +93,21 @@ const menuColore = ({ editor }: any) => (
       </label>
       <button type="button" className="menu-colore__togli" title="Togli il colore" onClick={() => editor?.chain().focus().unsetColor().run()}>A̶</button>
     </RichTextMenu.Group>
+    <RichTextMenu.Group>
+      <Campioni valore={editor?.getAttributes('textStyle')?.color} scegli={(c) => editor?.chain().focus().setColor(c).run()} />
+    </RichTextMenu.Group>
   </RichTextMenu>
 );
 
 const Vuoto = ({ testo }: { testo: string }) => <div className="editor-vuoto">{testo}</div>;
 
 const STILI = [['piccolo', t('Piccolo')], ['normale', t('Normale')], ['medio', t('Medio')], ['grande', t('Grande')], ['titolo', t('Titolo')], ['titolo-xl', t('Titolo molto grande')]];
-const ELEMENTI = ['Testo', 'Immagine', 'Video', 'Pulsante', 'Spazio', 'File'];
+// colori scelti dall'utente: solo esadecimali validi
+const coloreValido = (c?: string) => (c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : undefined);
+const coloriTestata = (sfondo?: string, testo?: string) => ({ backgroundColor: coloreValido(sfondo), color: coloreValido(testo) });
+const coloriEvidenza = (sfondo?: string, testo?: string) => ({ background: coloreValido(sfondo), color: coloreValido(testo) });
+
+const ELEMENTI = ['Testo', 'Immagine', 'Video', 'Pulsante', 'Spazio', 'Evidenza', 'File'];
 const campoAlt = { type: 'text' as const, label: 'Alt Text' };
 // sul sito: pulsante in basso a sinistra per vedere l'immagine intera
 const campoIngrandibile = () => ({ type: 'radio' as const, label: t('Si può ingrandire sul sito'), options: [{ label: t('Sì'), value: 'si' }, { label: t('No'), value: 'no' }] });
@@ -141,6 +150,8 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
           intestazione: { type: 'radio', label: t('Intestazione'), options: [{ label: t('Automatica'), value: 'automatica' }, { label: t('Nessuna (la costruisco io)'), value: 'nessuna' }] },
         }),
         copertina: campoImmagine(tipo === 'progetto' ? t('Copertina della pagina') : t('Copertina')),
+        testata_sfondo: campoColore(t('Intestazione: colore di sfondo')),
+        testata_testo: campoColore(t('Intestazione: colore del testo')),
         ...(home ? {} : { nascosta_menu: { type: 'radio', label: t('Nel menu laterale'), options: [{ label: t('Visibile'), value: false }, { label: t('Nascosta'), value: true }] } }),
         ...(tipo === 'progetto' ? {
           identita: {
@@ -159,15 +170,15 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
         } : {}),
         blocchi: { type: 'slot', allow: [...BLOCCHI, ...ELEMENTI, 'Colonna'] },
       } as any,
-      render: ({ titolo, sottotitolo, intestazione, copertina, identita, blocchi: Blocchi }: any) => catalogo ? (
+      render: ({ titolo, sottotitolo, intestazione, copertina, identita, testata_sfondo, testata_testo, blocchi: Blocchi }: any) => catalogo ? (
         <div className={`pagina-catalogo pagina-catalogo--${tp}`}>
           {home ? (
-            <header className="eroe-home">
+            <header className={`eroe-home${coloreValido(testata_sfondo) ? ' eroe-home--sfondo' : ''}${coloreValido(testata_testo) ? ' eroe-home--testo' : ''}`} style={coloriTestata(testata_sfondo, testata_testo)}>
               {copertina ? <div className="eroe-home__img" style={{ backgroundImage: `url("${copertina}")` }} /> : <div className="editor-vuoto">Copertina della home: sceglila nel pannello a destra</div>}
               <div className="eroe-home__testo"><p className="eroe__sopra">IED Torino · Design della Comunicazione</p><h1>The Whole IED Catalogue</h1></div>
             </header>
           ) : (
-            <header className={`eroe eroe--catalogo${copertina ? ' eroe--immagine' : ''}`} style={copertina ? { backgroundImage: `linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),url("${copertina}")` } : undefined}>
+            <header className={`eroe eroe--catalogo${copertina ? ' eroe--immagine' : ''}`} style={{ ...coloriTestata(testata_sfondo, testata_testo), ...(copertina ? { backgroundImage: `linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),url("${copertina}")` } : {}) }}>
               <div className="eroe__testo">{tp === 'corso' && <p className="eroe__sopra">Corso</p>}<h1>{titolo}</h1>{sottotitolo && <p className="eroe__sotto">{sottotitolo}</p>}</div>
             </header>
           )}
@@ -179,7 +190,7 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
         <div className="progetto">
           <style>{cssIdentita(identita, (h) => h)}</style>
           {intestazione !== 'nessuna' && (
-            <header className={`eroe${copertina ? ' eroe--immagine' : ''}`} style={copertina ? { backgroundImage: `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("${copertina}")` } : undefined}>
+            <header className={`eroe${copertina ? ' eroe--immagine' : ''}`} style={{ ...coloriTestata(testata_sfondo, testata_testo), ...(copertina ? { backgroundImage: `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("${copertina}")` } : {}) }}>
               <div className="eroe__testo">
                 {tipo === 'fase' && <span className="eroe__progetto">{titoloProgetto}</span>}
                 <h1>{titolo}</h1>
@@ -322,6 +333,25 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
         fields: { altezza: campoCursore(t('Altezza'), 8, 400, ' px', 4) } as any,
         defaultProps: { altezza: 24 } as any,
         render: ({ altezza, puck }: any) => <div ref={puck.dragRef} className={puck.isEditing ? 'editor-spazio' : undefined} style={{ height: `${altezza ?? 24}px` }} />,
+      },
+
+      Evidenza: {
+        label: t('In evidenza'),
+        inline: true,
+        fields: {
+          titolo: { type: 'text', label: t('Titoletto (facoltativo, es. Nota bene)'), contentEditable: true },
+          corpo: testoRicco(t('Testo')),
+          variante: { type: 'radio', label: t('Aspetto'), options: [{ label: t('Chiaro'), value: 'tenue' }, { label: t('Rosso pieno'), value: 'pieno' }] },
+          sfondo: campoColore(t('Colore di sfondo (se vuoto: quello dell\'aspetto)')),
+          testo: campoColore(t('Colore del testo (se vuoto: quello dell\'aspetto)')),
+        } as any,
+        defaultProps: { titolo: 'Nota bene', corpo: '<p>Scrivi qui il testo da mettere in evidenza.</p>', variante: 'tenue', sfondo: '', testo: '' } as any,
+        render: ({ titolo, corpo, variante, sfondo, testo, puck }: any) => (
+          <aside ref={puck.dragRef} className={`el-evidenza el-evidenza--${variante === 'pieno' ? 'pieno' : 'tenue'}${testo ? ' el-evidenza--testo' : ''}`} style={coloriEvidenza(sfondo, testo)}>
+            {titolo && <p className="el-evidenza__titolo etichetta">{titolo}</p>}
+            <div className="el-evidenza__testo">{corpo}</div>
+          </aside>
+        ),
       },
 
       File: {

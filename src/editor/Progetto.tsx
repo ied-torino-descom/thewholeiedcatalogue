@@ -123,14 +123,15 @@ export default function Progetto({ id }: { id: string }) {
     } catch (e: any) { setStato(''); alert(e.message); window.location.reload(); }
   };
 
-  if (errore) return <><Barra titolo={t('Progetto')} indietro={{ href: '/editor/', testo: t('Progetti') }} /><Schermata><p className="errore">{errore}</p></Schermata></>;
-  if (!dati) return <><Barra titolo={t('Progetto')} indietro={{ href: '/editor/', testo: t('Progetti') }} /><Schermata><p className="tenue">{t('Caricamento…')}</p></Schermata></>;
+  if (errore) return <><Barra titolo={t('Progetto')} indietro={{ href: '/editor/', testo: t('Area studenti') }} /><Schermata><p className="errore">{errore}</p></Schermata></>;
+  if (!dati) return <><Barra titolo={t('Progetto')} indietro={{ href: '/editor/', testo: t('Area studenti') }} /><Schermata><p className="tenue">{t('Caricamento…')}</p></Schermata></>;
 
   return (
     <>
       <Barra titolo={dati.progetto.titolo} sotto={dati.anni.find((a) => a.id === dati.progetto.anno)?.titolo}
-        indietro={{ href: '/editor/', testo: t('Progetti') }}
-        azioni={<><span className="stato" role="status">{stato}</span><a className="bottone" href={`/progetti/${id}/`} target="_blank" rel="noopener">{t('Vedi sul sito')} ↗</a></>} />
+        indietro={{ href: '/editor/', testo: t('Area studenti') }}
+        sito={`/progetti/${id}/`}
+        azioni={<span className="stato" role="status">{stato}</span>} />
       <Schermata>
         <div className="colonna-unica">
           <section className="riquadro">

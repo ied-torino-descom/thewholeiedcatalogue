@@ -35,12 +35,14 @@ if (tipo === 'corso') {
   }));
 }
 const titolo = home ? 'The Whole IED Catalogue' : e.data.titolo;
+// colori dell'intestazione scelti nell'editor (solo esadecimali validi)
+const coloriTestata = (d: any) => [/^#[0-9a-f]{3,8}$/i.test(d.testata_sfondo ?? '') && `background-color:${d.testata_sfondo}`, /^#[0-9a-f]{3,8}$/i.test(d.testata_testo ?? '') && `color:${d.testata_testo}`].filter(Boolean).join(';');
 const sfondo = (c?: string) => (c ? `background-image:url("${href(c)}")` : '');
 ---
 <Base titolo={home ? 'Home' : e.data.titolo} tipo="catalogo" id={e.id}>
   <div class={`pagina-catalogo pagina-catalogo--${tipo}`}>
     {home ? (
-      <header class="eroe-home">
+      <header class:list={['eroe-home', { 'eroe-home--sfondo': e.data.testata_sfondo, 'eroe-home--testo': e.data.testata_testo }]} style={coloriTestata(e.data)}>
         {e.data.copertina && <div class="eroe-home__img" style={sfondo(e.data.copertina)} aria-hidden="true"></div>}
         <div class="eroe-home__testo">
           <p class="eroe__sopra">IED Torino · Design della Comunicazione</p>
@@ -48,7 +50,7 @@ const sfondo = (c?: string) => (c ? `background-image:url("${href(c)}")` : '');
         </div>
       </header>
     ) : (
-    <header class:list={['eroe', 'eroe--catalogo', { 'eroe--immagine': e.data.copertina }]} style={e.data.copertina ? `background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),url("${href(e.data.copertina)}")` : ''}>
+    <header class:list={['eroe', 'eroe--catalogo', { 'eroe--immagine': e.data.copertina }]} style={[coloriTestata(e.data), e.data.copertina && `background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),url("${href(e.data.copertina)}")`].filter(Boolean).join(';')}>
       <div class="eroe__testo">
         {tipo === 'corso' && <p class="eroe__sopra">Corso</p>}
         <h1>{titolo}</h1>

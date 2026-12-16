@@ -66,6 +66,8 @@ a { color: inherit; }
 .marchio__sede { display: block; margin-top: 10px; color: var(--ied-rosso); }
 /* menu minimale: niente riquadri, una linea rossa sotto la voce al passaggio del mouse */
 .menu { list-style: none; margin: 0; padding: 0; font-size: 15px; font-weight: 400; }
+/* titoletti del menu: Corsi, Risorse */
+.menu__gruppo { margin: 22px 0 6px; color: #8a8a8a; line-height: 1.3; }
 .menu .menu { padding-left: 14px; margin: 2px 0 6px; font-size: 14px; }
 .menu[hidden] { display: none; }
 .menu li { margin: 0; }
@@ -312,6 +314,8 @@ figcaption { font-size: 14px; opacity: .8; margin-top: 10px; }
 .eroe-home__testo { padding: 48px 48px 8px; }
 .eroe-home__testo > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
 .eroe-home__testo .eroe__sopra { color: var(--ied-rosso); }
+.eroe-home--testo .eroe-home__testo .eroe__sopra { color: inherit; }
+.eroe-home--sfondo .eroe-home__testo { padding-bottom: 40px; }
 .eroe-home h1 { margin-top: 0; margin-bottom: 0; font-size: clamp(48px, 8vw, 120px); font-weight: 600; line-height: .95; letter-spacing: -.04em; }
 @media (max-width: 900px) { .eroe-home__testo { padding-top: 32px; padding-bottom: 0; } }
 .eroe__sopra { margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
@@ -355,6 +359,16 @@ figcaption { font-size: 14px; opacity: .8; margin-top: 10px; }
 @media (max-width: 640px) { .indice, .eroe-home__testo { padding-left: 20px; padding-right: 20px; } }
 
 /* ---------------- materiale scaricabile */
+/* riquadro in evidenza (es. "Nota bene") */
+.el-evidenza { padding: 22px 26px; border-radius: 12px; }
+.el-evidenza--tenue { background: #f4f1ee; color: #141414; border-left: 5px solid var(--ied-rosso); }
+.el-evidenza--pieno { background: var(--ied-rosso); color: #fff; }
+.el-evidenza__titolo { margin: 0 0 .6em; color: #b5040f; } /* rosso più scuro: leggibile anche in piccolo sul fondo chiaro */
+.el-evidenza--pieno .el-evidenza__titolo, .el-evidenza--testo .el-evidenza__titolo { color: inherit; }
+.el-evidenza--testo { border-left-color: currentColor; }
+.el-evidenza__testo > :first-child { margin-top: 0; }
+.el-evidenza__testo > :last-child { margin-bottom: 0; }
+.el-evidenza--pieno a { color: inherit; }
 .el-file { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border: 1.5px solid currentColor; border-radius: 12px; text-decoration: none; color: inherit; transition: background .15s; }
 .el-file:hover { background: rgba(0,0,0,.04); }
 .el-file__icona { display: grid; place-items: center; width: 52px; height: 60px; flex: none; border-radius: 6px; background: var(--id-accento, var(--ied-rosso)); color: var(--id-su-accento, #fff); font-size: 13px; font-weight: 700; letter-spacing: .02em; }

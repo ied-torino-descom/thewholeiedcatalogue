@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { createUsePuck, FieldLabel } from '@puckeditor/core';
 import { t } from './lingua';
 import { carica as caricaFile, elencoMedia } from './api';
+import { Campioni } from './tavolozza';
 
 const usePuck = createUsePuck();
 
@@ -43,6 +44,7 @@ export function campoColore(label: string, testo = false) {
             <input className="colore__testo" value={v} placeholder={t('predefinito')} aria-label={label} onChange={(e) => onChange(e.target.value.trim())} />
             {v && <button type="button" className="bottoncino" onClick={() => onChange('')} title={t('Torna al predefinito')} aria-label={t('Torna al predefinito')}>×</button>}
           </div>
+          <Campioni valore={v} scegli={onChange} />
           {testo && valido && contrasto(v, '#ffffff') < 4.5 && (
             <div className="campo__avviso">{t('Su sfondo bianco si legge poco (contrasto {r}:1, servono almeno 4,5). Va bene per titoli grandi o su sfondi scuri.', { r: contrasto(v, '#ffffff').toFixed(1) })}</div>
           )}

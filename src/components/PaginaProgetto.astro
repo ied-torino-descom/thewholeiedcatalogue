@@ -19,11 +19,13 @@ const dopo = pos >= 0 && pos < seq.length - 1 ? seq[pos + 1] : null;
 const fasi = seq.slice(1).filter((n) => n.tipo === 'fase');
 const demo = import.meta.env.PUBLIC_DEMO === '1';
 const titoloProgetto = prog?.data.titolo ?? '';
+// colori dell'intestazione scelti nell'editor (solo esadecimali validi)
+const coloriTestata = (d: any) => [/^#[0-9a-f]{3,8}$/i.test(d.testata_sfondo ?? '') && `background-color:${d.testata_sfondo}`, /^#[0-9a-f]{3,8}$/i.test(d.testata_testo ?? '') && `color:${d.testata_testo}`].filter(Boolean).join(';');
 ---
 <Base titolo={dati.titolo} tipo={tipo} id={id} identitaCss={css}>
   <div class="progetto" data-progetto={progetto}>
     {dati.intestazione === 'nessuna' ? <h1 class="solo-lettori">{dati.titolo_esteso ?? dati.titolo}</h1> : (
-    <header class:list={['eroe', { 'eroe--immagine': dati.copertina }]} style={dati.copertina ? `background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("${href(dati.copertina)}")` : ''}>
+    <header class:list={['eroe', { 'eroe--immagine': dati.copertina }]} style={[coloriTestata(dati), dati.copertina && `background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("${href(dati.copertina)}")`].filter(Boolean).join(';')}>
       <div class="eroe__testo">
         {tipo === 'fase' && <a class="eroe__progetto" href={href(`/progetti/${progetto}/`)}>{titoloProgetto}</a>}
         <h1>{dati.titolo_esteso ?? dati.titolo}</h1>

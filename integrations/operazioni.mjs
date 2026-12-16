@@ -110,7 +110,7 @@ export function creaOperazioni(archivio) {
   async function salvaPagina(col, id, { campi, identita }) {
     const p = await leggi(col, id);
     if ('titolo' in campi && !String(campi.titolo ?? '').trim()) throw new Error('La pagina ha bisogno di un titolo');
-    for (const k of ['titolo', 'titolo_esteso', 'sottotitolo', 'intestazione', 'copertina', 'blocchi']) if (k in campi) imposta(p.doc, k, campi[k]);
+    for (const k of ['titolo', 'titolo_esteso', 'sottotitolo', 'intestazione', 'copertina', 'testata_sfondo', 'testata_testo', 'blocchi']) if (k in campi) imposta(p.doc, k, campi[k]);
     if ('nascosta_menu' in campi) { if (campi.nascosta_menu) p.doc.set('nascosta_menu', true); else p.doc.delete('nascosta_menu'); }
     if (col === 'progetti' && identita) imposta(p.doc, 'identita', identita);
     await scrivi(p);

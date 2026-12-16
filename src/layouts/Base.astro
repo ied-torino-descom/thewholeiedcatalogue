@@ -32,6 +32,10 @@ interface Props {
 }
 const { titolo, tipo, id, identitaCss } = Astro.props;
 const { radici } = await albero();
+// menu: la home, poi i corsi (titolo "Corsi"), poi le altre pagine (titolo "Risorse")
+const home = radici.filter((n) => n.id === 'home-page');
+const corsi = radici.filter((n) => n.id !== 'home-page' && n.genere === 'corso');
+const risorse = radici.filter((n) => n.id !== 'home-page' && n.genere !== 'corso');
 const avi = await antenati(tipo, id);
 const aperti = new Set(avi.map((n) => `${n.tipo}:${n.id}`));
 // l'editor è attivo in locale; online solo quando c'è l'accesso con Google (PUBLIC_EDITOR_ONLINE=1)
@@ -59,7 +63,11 @@ const editorAttivo = import.meta.env.DEV || import.meta.env.PUBLIC_EDITOR_ONLINE
         <span class="marchio__sede">Torino · Design della Comunicazione</span>
       </a>
       <nav aria-label="Indice del catalogo">
-        <Menu nodi={radici} attivo={`${tipo}:${id}`} aperti={aperti} />
+        <Menu nodi={home} attivo={`${tipo}:${id}`} aperti={aperti} />
+        {corsi.some((n) => !n.nascosto) && <h2 class="menu__gruppo etichetta">Corsi</h2>}
+        <Menu nodi={corsi} attivo={`${tipo}:${id}`} aperti={aperti} />
+        {risorse.some((n) => !n.nascosto) && <h2 class="menu__gruppo etichetta">Risorse</h2>}
+        <Menu nodi={risorse} attivo={`${tipo}:${id}`} aperti={aperti} />
       </nav>
       {editorAttivo && <a class="accedi" href={href('/editor/')}>Accedi / Modifica</a>}
     </aside>

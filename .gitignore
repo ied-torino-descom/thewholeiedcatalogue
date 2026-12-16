@@ -11,3 +11,7 @@ _import.tgz
 .dev.vars
 .wrangler/
 public/editor-tela/
+
+# cartelle temporanee
+_to_delete/
+importa-patto/

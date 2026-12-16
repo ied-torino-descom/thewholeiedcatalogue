@@ -10,6 +10,7 @@ export type Nodo = {
   progetto?: string;
   copertina?: string;
   nascosto?: boolean;          // non compare nel menu laterale
+  genere?: string;             // pagine del catalogo: corso, anno, sezione, pagina
 };
 
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
@@ -33,7 +34,7 @@ export async function albero() {
   const key = (t: string, id: string) => `${t}:${id}`;
 
   for (const e of cat)
-    perId.set(key('catalogo', e.id), { id: e.id, titolo: e.data.titolo, url: urlCatalogo(e), ordine: e.data.ordine, tipo: 'catalogo', figli: [], copertina: e.data.copertina, nascosto: e.data.nascosta_menu });
+    perId.set(key('catalogo', e.id), { id: e.id, titolo: e.data.titolo, url: urlCatalogo(e), ordine: e.data.ordine, tipo: 'catalogo', figli: [], copertina: e.data.copertina, nascosto: e.data.nascosta_menu, genere: e.data.tipo_pagina });
   for (const e of prog)
     perId.set(key('progetto', e.id), { id: e.id, titolo: e.data.titolo, url: urlProgetto(e.id), ordine: e.data.ordine, tipo: 'progetto', figli: [], progetto: e.id, copertina: e.data.anteprima ?? e.data.copertina, nascosto: e.data.nascosta_menu });
   for (const e of fasi)

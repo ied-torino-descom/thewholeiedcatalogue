@@ -22,15 +22,16 @@ export function SceltaLingua() {
   );
 }
 
-export function Barra({ indietro, titolo, sotto, azioni }: { indietro?: { href: string; testo: string }; titolo: string; sotto?: string; azioni?: ReactNode }) {
+// sito: dove porta "Vedi il sito" (sempre visibile): il sito intero o la pagina che si sta modificando
+export function Barra({ indietro, titolo, sotto, azioni, sito = '/' }: { indietro?: { href: string; testo: string }; titolo: string; sotto?: string; azioni?: ReactNode; sito?: string }) {
   return (
     <header className="barra">
       <div className="barra__sinistra">
-        <a href="/editor/" className="barra__marchio" title={t('Progetti degli studenti')}><img src="/logo/ied-logo-nero.png" alt="IED" /></a>
+        <a href="/editor/" className="barra__marchio" title={t('Area studenti')}><img src="/logo/ied-logo-nero.png" alt="IED" /></a>
         {indietro && <a className="barra__indietro" href={indietro.href}>← {indietro.testo}</a>}
       </div>
       <div className="barra__titolo"><strong>{titolo}</strong>{sotto && <span>{sotto}</span>}</div>
-      <div className="barra__azioni"><StatoPubblicazione />{azioni}<SceltaLingua /><Uscita /></div>
+      <div className="barra__azioni"><StatoPubblicazione />{azioni}<a className="bottone" href={sito} target="_blank" rel="noopener">{t('Vedi il sito')} ↗</a><SceltaLingua /><Uscita /></div>
     </header>
   );
 }

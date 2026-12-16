@@ -7,6 +7,7 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import './tema.css';
+import { impostaTavolozza, coloriIdentita, TEMA_IED } from './tavolozza';
 import './editor.css';
 import Catalogo from './Catalogo';
 import Progetto from './Progetto';
@@ -105,7 +106,12 @@ const statoStore = {
   imposta(v: Stato) { if (v !== this.v) { this.v = v; this.ascolta.forEach((f) => f()); } },
 };
 let caricato = false;
-const segnaModifica = () => { if (caricato) statoStore.imposta('modificato'); };
+// tavolozza dei selettori di colore: per i progetti segue l'identità anche mentre la si cambia
+let tavolozzaDaIdentita = false;
+const segnaModifica = (data?: any) => {
+  if (caricato) statoStore.imposta('modificato');
+  if (tavolozzaDaIdentita && data?.root?.props?.identita) impostaTavolozza(coloriIdentita(data.root.props.identita));
+};
 const iscriviti = (f: () => void) => { statoStore.ascolta.add(f); return () => statoStore.ascolta.delete(f); };
 const useStato = () => useSyncExternalStore(iscriviti, () => statoStore.v);
 const ETICHETTE: Record<Stato, string> = { modificato: t('Modifiche non salvate'), salvataggio: t('Salvataggio…'), salvato: t('Salvato'), errore: t('Errore nel salvataggio'), '': '' };
@@ -119,7 +125,12 @@ function Pagina({ col, id }: { col: 'progetti' | 'fasi' | 'catalogo'; id: string
 
   useEffect(() => {
     chiedi('pagina', undefined, `?c=${col}&id=${encodeURIComponent(id)}`)
-      .then((j) => { contesto.progetto = j.progetto; setR(j); setTimeout(() => { caricato = true; }, 1500); })
+      .then((j) => {
+        contesto.progetto = j.progetto;
+        tavolozzaDaIdentita = col !== 'catalogo';
+        impostaTavolozza(col === 'catalogo' ? TEMA_IED() : coloriIdentita(j.identita));
+        setR(j); setTimeout(() => { caricato = true; }, 1500);
+      })
       .catch((e) => setErrore(String(e.message ?? e)));
   }, [col, id]);
 
@@ -169,7 +180,7 @@ function Pagina({ col, id }: { col: 'progetti' | 'fasi' | 'catalogo'; id: string
     }
   }
 
-  if (errore) return <div className="schermata"><p className="errore">{t('Non riesco ad aprire la pagina')}: {errore}</p><a href="/editor/">← {t('Progetti')}</a></div>;
+  if (errore) return <div className="schermata"><p className="errore">{t('Non riesco ad aprire la pagina')}: {errore}</p><a href="/editor/">← {t('Area studenti')}</a></div>;
   if (!config || !dati) return <div className="schermata"><p className="tenue">{t('Caricamento…')}</p></div>;
 
   return (

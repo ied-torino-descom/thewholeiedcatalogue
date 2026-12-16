@@ -39,6 +39,7 @@ function elementoIn(e: any) {
     case 'embed': return { type: 'Video', props: { id: nuovoId('video'), url: e.url ?? '', altezza: e.altezza ?? 0 } };
     case 'pulsante': return { type: 'Pulsante', props: { id: nuovoId('pulsante'), testo: e.testo ?? '', link: e.link ?? '' } };
     case 'spazio': return { type: 'Spazio', props: { id: nuovoId('spazio'), altezza: e.altezza ?? 24 } };
+    case 'evidenza': return { type: 'Evidenza', props: { id: nuovoId('evidenza'), titolo: e.titolo ?? '', corpo: mdInHtml(e.corpo), variante: e.variante ?? 'tenue', sfondo: e.sfondo ?? '', testo: e.testo ?? '' } };
     case 'file': return { type: 'File', props: { id: nuovoId('file'), allegato: { file: e.file ?? '', peso: e.peso ?? 0 }, titolo: e.titolo ?? '', descrizione: e.descrizione ?? '' } };
   }
   return null;
@@ -52,6 +53,7 @@ function elementoOut(c: any) {
     case 'Video': return { tipo: 'embed', url: p.url, altezza: p.altezza || undefined };
     case 'Pulsante': return { tipo: 'pulsante', testo: p.testo, link: p.link };
     case 'Spazio': return { tipo: 'spazio', altezza: p.altezza ?? 24 };
+    case 'Evidenza': return { tipo: 'evidenza', titolo: p.titolo || undefined, corpo: htmlInMd(p.corpo), variante: p.variante === 'pieno' ? 'pieno' : undefined, sfondo: p.sfondo || undefined, testo: p.testo || undefined };
     case 'File': return { tipo: 'file', file: p.allegato?.file, peso: p.allegato?.peso || undefined, titolo: p.titolo, descrizione: p.descrizione };
   }
   return null;
@@ -79,7 +81,7 @@ export function blocchiInPuck(blocchi: any[] = []) {
   }).filter(Boolean);
 }
 
-const ELEMENTI = ['Testo', 'Immagine', 'Video', 'Pulsante', 'Spazio', 'File'];
+const ELEMENTI = ['Testo', 'Immagine', 'Video', 'Pulsante', 'Spazio', 'Evidenza', 'File'];
 
 export function puckInBlocchi(contenuto: any[] = []) {
   const out: any[] = [];
@@ -117,6 +119,7 @@ export function paginaInPuck(r: { dati: any; identita: any }) {
         titolo: d.titolo ?? '', sottotitolo: d.sottotitolo ?? '', intestazione: d.intestazione ?? 'automatica', copertina: d.copertina ?? '',
         identita: { preset: 'catalogo', ...(r.identita ?? {}) },
         nascosta_menu: !!d.nascosta_menu,
+        testata_sfondo: d.testata_sfondo ?? '', testata_testo: d.testata_testo ?? '',
         blocchi: blocchiInPuck(d.blocchi),
       },
     },
@@ -132,6 +135,7 @@ export function puckInPagina(data: any) {
       titolo: p.titolo, sottotitolo: p.sottotitolo, copertina: p.copertina,
       intestazione: p.intestazione === 'automatica' ? undefined : p.intestazione,
       nascosta_menu: !!p.nascosta_menu,
+      testata_sfondo: p.testata_sfondo || undefined, testata_testo: p.testata_testo || undefined,
       blocchi: puckInBlocchi(contenuto),
     },
     identita: p.identita,

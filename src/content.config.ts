@@ -42,6 +42,12 @@ const elemento = z.discriminatedUnion('tipo', [
   z.object({ tipo: z.literal('embed'), url: def(z.string().default('')), altezza: opt(z.number()) }),
   z.object({ tipo: z.literal('pulsante'), testo: def(z.string().default('')), link: opt(z.string()) }),
   z.object({ tipo: z.literal('spazio'), altezza: def(z.number().default(24)) }),
+  // riquadro in evidenza (es. "Nota bene"): titoletto facoltativo e testo
+  z.object({
+    tipo: z.literal('evidenza'), titolo: opt(z.string()), corpo: def(z.string().default('')),
+    variante: opt(z.enum(['tenue', 'pieno'])),
+    sfondo: opt(z.string()), testo: opt(z.string()),   // colori personalizzati (sostituiscono quelli della variante)
+  }),
   // materiale scaricabile (PDF, presentazioni, archivi…)
   z.object({
     tipo: z.literal('file'), file: def(z.string().default('')), titolo: opt(z.string()),
@@ -113,6 +119,8 @@ const base = {
   blocchi: def(z.array(blocco).default([])),
   migrato_da: opt(z.string()),
   nascosta_menu: opt(z.boolean()),   // la pagina esiste ma non compare nel menu laterale
+  testata_sfondo: opt(z.string()),   // colori dell'intestazione (se vuoti: quelli predefiniti)
+  testata_testo: opt(z.string()),
 };
 
 const catalogo = defineCollection({

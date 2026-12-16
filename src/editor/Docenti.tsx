@@ -159,7 +159,7 @@ function PagineSito({ pagine, ricarica }: { pagine: Pagina[]; ricarica: () => vo
   return (
     <div className="riquadro">
       <h2>{t('Pagine del sito')}</h2>
-      <p className="tenue">{t('L\'elenco dei corsi in home e quello dei progetti nelle pagine dei corsi si aggiornano da soli: qui cambi copertina e testi.')}</p>
+      <p className="tenue">{t('Trascina le pagine per cambiarne l\'ordine nel menu del sito, dove compaiono sotto il titolo "Risorse". L\'elenco dei corsi in home e quello dei progetti nelle pagine dei corsi si aggiornano da soli.')}</p>
       <ul className="elenco-semplice">
         <li className="voce">
           <span className="voce__maniglia" aria-hidden="true">★</span>
@@ -224,6 +224,9 @@ function Accessi({ anni }: { anni: DoveAnno[] }) {
       <h2>{t('Accessi')} <span className="etichetta-admin">admin</span></h2>
       <p className="tenue">{t('Entrano solo gli indirizzi in elenco. Gli studenti modificano i progetti; i docenti editor anche corsi, anni e pagine del sito; gli admin anche gli accessi.')}</p>
 
+      <div className="accessi__griglia">
+      <div>
+      <h3>{t('Aggiungi accessi')}</h3>
       <form className="campi accessi__modulo" onSubmit={async (e) => {
         e.preventDefault();
         try { const r = await chiedi('accessi-aggiungi', { testo, tipo, anno: tipo === 'studente' ? anno : undefined, ruolo }); setEsito(r); if (r.aggiunti.length || r.aggiornati.length) setTesto(''); carica(); }
@@ -260,6 +263,8 @@ function Accessi({ anni }: { anni: DoveAnno[] }) {
         </>
       )}
 
+      </div>
+      <div>
       <h3>{t('Docenti')} <span className="conteggio">{docenti.length}</span></h3>
       {docenti.length === 0 && <p className="tenue">{t('Nessun docente in elenco.')}</p>}
       <ul className="persone">
@@ -289,6 +294,8 @@ function Accessi({ anni }: { anni: DoveAnno[] }) {
           </ul>
         </details>
       ))}
+      </div>
+      </div>
     </div>
   );
 }
@@ -336,11 +343,19 @@ function Pubblicazione({ admin }: { admin: boolean }) {
   );
 }
 
+// schede dell'area docenti (nell'indirizzo: ?area=docenti&scheda=pagine)
+type Scheda = 'corsi' | 'pagine' | 'utenti';
+const schedaIniziale = (): Scheda => {
+  const s = new URLSearchParams(window.location.search).get('scheda');
+  return s === 'pagine' || s === 'utenti' ? s : 'corsi';
+};
+
 export default function Docenti() {
   const [corsi, setCorsi] = useState<Corso[] | null>(null);
   const [pagine, setPagine] = useState<Pagina[]>([]);
   const [errore, setErrore] = useState('');
   const [io, setIo] = useState<Io | null>(null);
+  const [scheda, setScheda] = useState<Scheda>(schedaIniziale);
   const carica = () => chiedi<{ corsi: Corso[]; pagine: Pagina[] }>('catalogo').then((d) => { setCorsi(d.corsi); setPagine(d.pagine); }).catch((e) => setErrore(e.message));
   useEffect(() => { carica(); chiEntra().then(setIo); }, []);
   const trascina = useRiordina((corsi ?? []).map((c) => c.id), async (ids) => {
@@ -348,46 +363,73 @@ export default function Docenti() {
     try { await chiedi('riordina', { c: 'catalogo', ids }); } catch (e: any) { alert(e.message); carica(); }
   });
   const anni: DoveAnno[] = (corsi ?? []).flatMap((c) => c.anni.map((a) => ({ id: a.id, titolo: `${c.titolo} · ${a.titolo}` })));
+  const admin = io?.ruolo === 'admin';
+  const schede: { id: Scheda; nome: string }[] = [
+    { id: 'corsi', nome: t('Corsi') },
+    { id: 'pagine', nome: t('Pagine') },
+    ...(admin ? [{ id: 'utenti' as Scheda, nome: t('Utenti') }] : []),
+  ];
+  const attiva = schede.some((x) => x.id === scheda) ? scheda : 'corsi';
+  const vaiA = (s: Scheda) => {
+    setScheda(s);
+    const u = new URL(window.location.href); u.searchParams.set('scheda', s); window.history.replaceState(null, '', u);
+  };
+  const tastiera = (e: React.KeyboardEvent) => {
+    const i = schede.findIndex((x) => x.id === attiva);
+    const j = e.key === 'ArrowRight' ? (i + 1) % schede.length : e.key === 'ArrowLeft' ? (i - 1 + schede.length) % schede.length : -1;
+    if (j < 0) return;
+    e.preventDefault(); vaiA(schede[j].id);
+    (document.getElementById(`scheda-${schede[j].id}`) as HTMLElement | null)?.focus();
+  };
 
-  if (io && io.ruolo === 'studente') return <><Barra titolo={t('Area docenti')} indietro={{ href: '/editor/', testo: t('Progetti') }} /><Schermata><p>{t('Quest\'area è riservata ai docenti.')}</p></Schermata></>;
+  if (io && io.ruolo === 'studente') return <><Barra titolo={t('Area docenti')} indietro={{ href: '/editor/', testo: t('Area studenti') }} /><Schermata><p>{t('Quest\'area è riservata ai docenti.')}</p></Schermata></>;
 
   return (
     <>
-      <Barra titolo={t('Area docenti')} sotto={t('Corsi, progetti, pagine e accessi')} indietro={{ href: '/editor/', testo: t('Progetti') }} />
+      <Barra titolo={t('Area docenti')} sotto={t('Corsi, pagine e utenti')} indietro={{ href: '/editor/', testo: t('Area studenti') }} />
       <Schermata>
         {errore && <p className="errore">{errore}</p>}
-        <div className="due-colonne due-colonne--larga">
-          <section>
-            <p className="tenue">{t('Trascina corsi, anni e progetti per cambiarne l\'ordine sul sito. Clic sul nome di un corso o di un anno per rinominarlo; sulla freccia di un progetto per vederne le pagine.')}</p>
-            {corsi?.map((c) => (
-              <div key={c.id} className="riquadro corso-riquadro" {...trascina(c.id)}>
-                <div className="corso-riquadro__testa">
-                  <span className="voce__maniglia" title={t('Trascina')} aria-hidden="true">⠿</span>
-                  <NomeModificabile classe="nome--grande" valore={c.titolo} salva={async (v) => { await chiedi('rinomina', { c: 'catalogo', id: c.id, titolo: v }); carica(); }} />
-                  <span className="voce__azioni">
-                    <a className="bottone bottone--piccolo" href={`/editor/?pagina=catalogo/${c.id}`}>{t('Copertina e testo')}</a>
-                    <button type="button" className="bottoncino bottoncino--pericolo" title={t('Elimina il corso')} aria-label={t('Elimina il corso {c}', { c: c.titolo })} onClick={async () => {
-                      if (!confirm(t('Eliminare il corso {c}?', { c: c.titolo }))) return;
-                      try { await chiedi('elimina', { c: 'catalogo', id: c.id }); carica(); } catch (e: any) { alert(e.message); }
-                    }}>🗑</button>
-                  </span>
+        <div className="schede" role="tablist" aria-label={t('Sezioni dell\'area docenti')} onKeyDown={tastiera}>
+          {schede.map((x) => (
+            <button key={x.id} id={`scheda-${x.id}`} type="button" role="tab" className="schede__voce"
+              aria-selected={attiva === x.id} aria-controls={`pannello-${x.id}`} tabIndex={attiva === x.id ? 0 : -1}
+              onClick={() => vaiA(x.id)}>{x.nome}</button>
+          ))}
+        </div>
+        <div className={ONLINE ? 'due-colonne due-colonne--larga' : ''}>
+          <section id={`pannello-${attiva}`} role="tabpanel" aria-labelledby={`scheda-${attiva}`} className="pannello">
+            {attiva === 'corsi' && (
+              <>
+                <p className="tenue">{t('Trascina corsi, anni e progetti per cambiarne l\'ordine sul sito. Clic sul nome di un corso o di un anno per rinominarlo; sulla freccia di un progetto per vederne le pagine.')}</p>
+                {corsi?.map((c) => (
+                  <div key={c.id} className="riquadro corso-riquadro" {...trascina(c.id)}>
+                    <div className="corso-riquadro__testa">
+                      <span className="voce__maniglia" title={t('Trascina')} aria-hidden="true">⠿</span>
+                      <NomeModificabile classe="nome--grande" valore={c.titolo} salva={async (v) => { await chiedi('rinomina', { c: 'catalogo', id: c.id, titolo: v }); carica(); }} />
+                      <span className="voce__azioni">
+                        <a className="bottone bottone--piccolo" href={`/editor/?pagina=catalogo/${c.id}`}>{t('Copertina e testo')}</a>
+                        <button type="button" className="bottoncino bottoncino--pericolo" title={t('Elimina il corso')} aria-label={t('Elimina il corso {c}', { c: c.titolo })} onClick={async () => {
+                          if (!confirm(t('Eliminare il corso {c}?', { c: c.titolo }))) return;
+                          try { await chiedi('elimina', { c: 'catalogo', id: c.id }); carica(); } catch (e: any) { alert(e.message); }
+                        }}>🗑</button>
+                      </span>
+                    </div>
+                    <Anni corso={c} anni={anni} ricarica={carica} />
+                    <Aggiungi etichetta={t('Nuovo anno accademico')} campi={[{ nome: 'titolo', segnaposto: t('Per esempio 2026/27'), obbligatorio: true }]}
+                      invia={async (v) => { await chiedi('nuovo-anno', { corso: c.id, titolo: v.titolo }); carica(); }} />
+                  </div>
+                ))}
+                <div className="riquadro riquadro--tratteggiato">
+                  <Aggiungi etichetta={t('Nuovo corso')}
+                    campi={[{ nome: 'titolo', segnaposto: t('Nome del corso'), obbligatorio: true }, { nome: 'anno', segnaposto: t('Primo anno accademico, per esempio 2026/27') }]}
+                    invia={async (v) => { await chiedi('nuovo-corso', v); carica(); }} />
                 </div>
-                <Anni corso={c} anni={anni} ricarica={carica} />
-                <Aggiungi etichetta={t('Nuovo anno accademico')} campi={[{ nome: 'titolo', segnaposto: t('Per esempio 2026/27'), obbligatorio: true }]}
-                  invia={async (v) => { await chiedi('nuovo-anno', { corso: c.id, titolo: v.titolo }); carica(); }} />
-              </div>
-            ))}
-            <div className="riquadro riquadro--tratteggiato">
-              <Aggiungi etichetta={t('Nuovo corso')}
-                campi={[{ nome: 'titolo', segnaposto: t('Nome del corso'), obbligatorio: true }, { nome: 'anno', segnaposto: t('Primo anno accademico, per esempio 2026/27') }]}
-                invia={async (v) => { await chiedi('nuovo-corso', v); carica(); }} />
-            </div>
+              </>
+            )}
+            {attiva === 'pagine' && <PagineSito pagine={pagine} ricarica={carica} />}
+            {attiva === 'utenti' && admin && corsi && <Accessi anni={anni} />}
           </section>
-          <aside>
-            {ONLINE && io && io.ruolo !== 'studente' && <Pubblicazione admin={io.ruolo === 'admin'} />}
-            <PagineSito pagine={pagine} ricarica={carica} />
-            {io?.ruolo === 'admin' && corsi && <Accessi anni={anni} />}
-          </aside>
+          {ONLINE && io && <aside><Pubblicazione admin={admin} /></aside>}
         </div>
       </Schermata>
     </>

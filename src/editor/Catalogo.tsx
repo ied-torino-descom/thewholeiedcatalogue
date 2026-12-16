@@ -41,11 +41,8 @@ export default function Catalogo() {
   const docente = io && io.ruolo !== 'studente';
   return (
     <>
-      <Barra titolo="The Whole IED Catalogue" sotto={t('Progetti degli studenti')}
-        azioni={<>
-          <a className="bottone" href="/" target="_blank" rel="noopener">{t('Vedi il sito')} ↗</a>
-          {docente && <a className="bottone" href="/editor/?area=docenti">{t('Area docenti')}</a>}
-        </>} />
+      <Barra titolo={t('Area studenti')} sotto={t('Progetti degli studenti')}
+        azioni={docente ? <a className="bottone" href="/editor/?area=docenti">{t('Area docenti')}</a> : undefined} />
       <Schermata>
         {errore && <p className="errore">{errore}</p>}
         {!corsi && !errore && <p className="tenue">{t('Caricamento…')}</p>}

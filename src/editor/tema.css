@@ -217,3 +217,25 @@
 .cms .abstract-anno textarea::placeholder { color: #777; }
 .cms .abstract-anno textarea.abstract-anno__docenti { font-size: 13px; }
 .cms .abstract-anno__piede { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+
+/* area docenti: schede Corsi / Pagine / Utenti */
+.cms .schede { display: flex; gap: 4px; border-bottom: 1px solid var(--cms-bordo); margin: 0 0 22px; }
+.cms .schede__voce { appearance: none; border: 0; background: none; font: 600 15px var(--cms-font); color: #666; padding: 10px 16px 12px; margin-bottom: -1px; border-bottom: 3px solid transparent; cursor: pointer; }
+.cms .schede__voce:hover { color: var(--cms-testo, #111); }
+.cms .schede__voce[aria-selected="true"] { color: var(--cms-testo, #111); border-bottom-color: var(--cms-rosso); }
+.cms .schede__voce:focus-visible { outline: 2px solid var(--cms-rosso); outline-offset: -2px; border-radius: 4px; }
+.cms .pannello > .riquadro:first-child { margin-top: 0; }
+/* utenti: aggiunta a sinistra, elenchi a destra */
+.cms .accessi__griglia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px 40px; align-items: start; }
+.cms .accessi__griglia h3:first-child { margin-top: 4px; }
+@media (max-width: 960px) { .cms .accessi__griglia { grid-template-columns: 1fr; } }
+
+/* colori pronti (pallini) sotto i selettori di colore */
+.cms .campioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cms .campioni__pallino { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+.cms .campioni__pallino:hover { transform: scale(1.12); }
+.cms .campioni__pallino[aria-pressed="true"] { outline: 2px solid var(--cms-testo, #111); outline-offset: 2px; }
+.cms .campioni__pallino:focus-visible { outline: 2px solid var(--cms-rosso); outline-offset: 2px; }
+.cms [class*="_RichTextMenu"] .campioni { margin: 0; gap: 4px; }
+.cms [class*="_RichTextMenu"] .campioni__pallino { width: 16px; height: 16px; }
+.cms .stile-colore__gruppo { display: grid; gap: 2px; }

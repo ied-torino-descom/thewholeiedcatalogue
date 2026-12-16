@@ -59,6 +59,8 @@ function stileTesto(e: any) {
   return s.join(';');
 }
 const altezze: Record<string, string> = { media: '320px', alta: '480px', schermo: '80vh' };
+// colori scelti dall'utente: solo esadecimali validi
+const valido = (c?: string) => !!c && /^#[0-9a-f]{3,8}$/i.test(c);
 ---
 {blocchi.map((b, i) => {
   const k = chiave(b);
@@ -132,6 +134,14 @@ const altezze: Record<string, string> = { media: '320px', alta: '480px', schermo
                   }
                   if (e.tipo === 'embed' && e.url) return <div class="el-embed" style={e.altezza ? `height:${e.altezza}px` : 'aspect-ratio:16 / 9'}><iframe src={embedUrl(e.url)} loading="lazy" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" title="Contenuto incorporato"></iframe></div>;
                   if (e.tipo === 'pulsante' && e.testo) return <p class="el-pulsante"><a href={e.link || '#'}>{e.testo}</a></p>;
+                  if (e.tipo === 'evidenza') {
+                    return (
+                      <aside class={`el-evidenza el-evidenza--${e.variante ?? 'tenue'}${valido(e.testo) ? ' el-evidenza--testo' : ''}`} style={[valido(e.sfondo) && `background:${e.sfondo}`, valido(e.testo) && `color:${e.testo}`].filter(Boolean).join(';')}>
+                        {e.titolo && <p class="el-evidenza__titolo etichetta">{e.titolo}</p>}
+                        <div class="el-evidenza__testo" set:html={md(e.corpo)} />
+                      </aside>
+                    );
+                  }
                   if (e.tipo === 'file' && e.file) {
                     const nome = e.file.split('/').pop() ?? '';
                     const est = (nome.split('.').pop() ?? '').toUpperCase();
