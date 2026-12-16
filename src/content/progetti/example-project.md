@@ -6,6 +6,7 @@ ordine: 1
 autori:
 - John Doe
 - Jane Doe
+- Mary Jane
 identita:
   preset: catalogo
   font_titoli: Archivo Black
