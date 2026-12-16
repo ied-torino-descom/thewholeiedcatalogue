@@ -54,17 +54,64 @@ blocchi:
   - immagine: /media/example-project/caricate/screenshot-2026-12-16-at-16-23-52.webp
 - tipo: riga
   colonne:
-  - larghezza: 6
+  - larghezza: 4
     elementi:
     - tipo: immagine
       immagine: /media/example-project/caricate/maya.webp
-  - larghezza: 6
+      dimensione: "50"
+      proporzione: 1/1
+  - larghezza: 4
     elementi:
     - tipo: testo
       corpo: Maya - young volunteer
       stile: grande
     - tipo: testo
       corpo: A student who wants cleanups to create lasting change and bring friends together. She needs flexible, well-supported activities and visible results to stay motivated.
+  - larghezza: 4
+    elementi: []
+- tipo: riga
+  colonne:
+  - larghezza: 4
+    elementi:
+    - tipo: immagine
+      immagine: /media/example-project/caricate/luca.webp
+      dimensione: "50"
+      proporzione: 1/1
+  - larghezza: 4
+    elementi:
+    - tipo: testo
+      corpo: Luca - the skater
+      stile: grande
+    - tipo: testo
+      corpo: A regular plaza user who wants a safe skating space and recognition as someone who cares for it. He needs convenient bins and quick, peer-led cleanups—not blame or policing.
+  - larghezza: 4
+    elementi: []
+- tipo: riga
+  colonne:
+  - larghezza: 4
+    elementi:
+    - tipo: immagine
+      immagine: /media/example-project/caricate/samira.webp
+      dimensione: "50"
+      proporzione: 1/1
+  - larghezza: 4
+    elementi:
+    - tipo: testo
+      corpo: Samira - shop owner
+      stile: grande
+    - tipo: testo
+      corpo: A takeaway owner who wants a welcoming frontage and shared responsibility for litter. She’s willing to help but needs reliable waste services and clear limits on her time and costs.
+  - larghezza: 4
+    elementi: []
+- tipo: riga
+  colonne:
+  - larghezza: 12
+    elementi:
+    - tipo: testo
+      corpo: Take outs
+      stile: titolo
+    - tipo: testo
+      corpo: "Creating the personas helped us to better understand the problem, and who it might affect. We had fun imagining the different (and probably conflicting) personalities of these three personas. This phase was essential to proceed with qualitative research: we drafted the interview questions by imagining what we could ask to these imaginary people, and empathazing with them."
 copertina: /media/example-project/caricate/imgi-677-gloria-mendoza-the-ai-race-3000x2000.webp
 testata_sfondo: "#001d61"
 sottotitolo: Let's start from the people
