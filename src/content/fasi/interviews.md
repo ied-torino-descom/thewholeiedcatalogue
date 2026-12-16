@@ -58,12 +58,12 @@ blocchi:
   colore_testo: "#ffffff"
   colonne:
   - larghezza: 6
-    elementi:
-    - tipo: immagine
-      immagine: /media/example-project/caricate/interview.webp
-      proporzione: 4/3
+    elementi: []
   - larghezza: 6
     elementi:
+    - tipo: immagine
+      immagine: /media/example-project/caricate/interview-daniele.webp
+      proporzione: 4/3
     - tipo: testo
       corpo: "**Daniele cares about safety and belonging, not formal volunteering. Convenient disposal and brief peer-led action fit his routine; respectful co-design may rebuild trust without making access conditional.**"
       stile: grande
