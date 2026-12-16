@@ -34,7 +34,7 @@ async function verifica(env, valore) {
 const cookie = (req, nome) => (req.headers.get('Cookie') ?? '').split(/;\s*/).find((c) => c.startsWith(`${nome}=`))?.slice(nome.length + 1) ?? null;
 const imposta = (nome, valore, eta) => `${nome}=${valore}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${eta}`;
 
-const pagina = (titolo, testo, stato = 200) => new Response(`<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${titolo} · The Whole IED Catalogue</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;font:17px/1.5 system-ui,sans-serif;color:#222;text-align:center}h1{font-size:28px;margin:0 0 12px}a{color:#e30613}p{max-width:34em;margin:0 auto 12px}</style></head><body><main><h1>${titolo}</h1>${testo}</main></body></html>`, { status: stato, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+const pagina = (titolo, testo, stato = 200) => new Response(`<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${titolo} · The Whole IED Catalogue</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;padding:24px;font:17px/1.5 system-ui,sans-serif;color:#222;text-align:center}h1{font-size:28px;margin:0 0 12px}a{color:#e30613}p{max-width:34em;margin:0 auto 12px}</style></head><body><main><h1>${titolo}</h1>${testo}</main></body></html>`, { status: stato, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
 
 const sala = (env) => env.CATALOGO.get(env.CATALOGO.idFromName('catalogo'));
 const chiediSala = (env, azione, utente, init = {}) => sala(env).fetch(`https://sala/${azione}${init.query ?? ''}`, {
@@ -108,7 +108,8 @@ async function media(req, env, url) {
 
 async function nonTrovata(req, env, url) {
   const p = await env.ASSETS.fetch(new Request(`${url.origin}/404.html`));
-  return new Response(p.body, { status: 404, headers: p.headers });
+  const h = new Headers(p.headers); h.set('X-Robots-Tag', 'noindex, nofollow');
+  return new Response(p.body, { status: 404, headers: h });
 }
 
 export default {

@@ -22,6 +22,7 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '../styles/sito.css';
 import Menu from '../components/Menu.astro';
+import T from '../components/T.astro';
 import { albero, antenati, href, type Nodo } from '../lib/site';
 
 interface Props {
@@ -46,13 +47,19 @@ const editorAttivo = import.meta.env.DEV || import.meta.env.PUBLIC_EDITOR_ONLINE
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- per ora il sito non deve comparire nei motori di ricerca -->
+    <meta name="robots" content="noindex, nofollow" />
     <title>{titolo} · The Whole IED Catalogue</title>
+    <script is:inline>
+      // lingua dell'interfaccia (switch ITA/EN nel menu): applicata subito, prima di mostrare la pagina
+      try { if (localStorage.getItem('sito-lingua') === 'en') { document.documentElement.lang = 'en'; document.documentElement.dataset.lingua = 'en'; } } catch (e) {}
+    </script>
     <link rel="icon" href={href('/favicon.png')} type="image/png" />
     {identitaCss && <style is:inline set:html={identitaCss}></style>}
   </head>
   <body>
-    <a class="salta" href="#contenuto">Vai al contenuto</a>
-    <button type="button" class="menu-pulsante" aria-controls="barra" aria-expanded="false" aria-label="Apri il menu">
+    <a class="salta" href="#contenuto"><T it="Vai al contenuto" en="Skip to content" /></a>
+    <button type="button" class="menu-pulsante" aria-controls="barra" aria-expanded="false" aria-label="Apri il menu" data-en-aria-label="Open the menu">
       <svg class="icona-apri" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
       <svg class="icona-chiudi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
     </button>
@@ -60,19 +67,25 @@ const editorAttivo = import.meta.env.DEV || import.meta.env.PUBLIC_EDITOR_ONLINE
       <a class="marchio" href={href('/')}>
         <img class="marchio__logo" src={href('/logo/ied-logo-nero.png')} alt="IED Istituto Europeo di Design" width="132" height="45" />
         <span class="marchio__nome">The Whole<br />IED Catalogue</span>
-        <span class="marchio__sede">Torino · Design della Comunicazione</span>
+        <span class="marchio__sede"><T it="Design della Comunicazione" en="Communication Design" /></span>
       </a>
-      <nav aria-label="Indice del catalogo">
+      <nav aria-label="Indice del catalogo" data-en-aria-label="Catalogue index">
         <Menu nodi={home} attivo={`${tipo}:${id}`} aperti={aperti} />
-        {corsi.some((n) => !n.nascosto) && <h2 class="menu__gruppo etichetta">Corsi</h2>}
+        {corsi.some((n) => !n.nascosto) && <h2 class="menu__gruppo etichetta"><T it="Corsi" en="Courses" /></h2>}
         <Menu nodi={corsi} attivo={`${tipo}:${id}`} aperti={aperti} />
-        {risorse.some((n) => !n.nascosto) && <h2 class="menu__gruppo etichetta">Risorse</h2>}
+        {risorse.some((n) => !n.nascosto) && <h2 class="menu__gruppo etichetta"><T it="Risorse" en="Resources" /></h2>}
         <Menu nodi={risorse} attivo={`${tipo}:${id}`} aperti={aperti} />
       </nav>
-      {editorAttivo && <a class="accedi" href={href('/editor/')}>Accedi / Modifica</a>}
+      <div class="barra__piede">
+        {editorAttivo && <a class="accedi" href={href('/editor/')}><T it="Accedi / Modifica" en="Sign in / Edit" /></a>}
+        <div class="lingua-sito" role="group" aria-label="Lingua" data-en-aria-label="Language">
+          <button type="button" data-lingua="it" lang="it" aria-pressed="true">ITA</button>
+          <button type="button" data-lingua="en" lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
     </aside>
-    <dialog class="lightbox" aria-label="Immagine ingrandita">
-      <button type="button" class="lightbox__chiudi" aria-label="Chiudi">
+    <dialog class="lightbox" aria-label="Immagine ingrandita" data-en-aria-label="Enlarged image">
+      <button type="button" class="lightbox__chiudi" aria-label="Chiudi" data-en-aria-label="Close">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
       </button>
       <figure><img alt="" /><figcaption></figcaption></figure>
@@ -83,17 +96,37 @@ const editorAttivo = import.meta.env.DEV || import.meta.env.PUBLIC_EDITOR_ONLINE
       </main>
       <footer class="piede">
         <img class="piede__logo" src={href('/logo/ied-logo-bianco.png')} alt="IED" width="110" height="38" />
-        <p>Tutti i materiali caricati sono di esclusiva proprietà di studentə e docentə che li hanno caricati e possono essere condivisi solo previa autorizzazione. Per richieste e informazioni contattare il coordinatore: <a href="mailto:d.gui@ied.it">d.gui@ied.it</a></p>
+        <p data-solo="it">Tutti i materiali caricati sono di esclusiva proprietà di studentə e docentə che li hanno caricati e possono essere condivisi solo previa autorizzazione. Per richieste e informazioni contattare il coordinatore: <a href="mailto:d.gui@ied.it">d.gui@ied.it</a></p>
+        <p data-solo="en" lang="en">All uploaded materials are the exclusive property of the students and teachers who uploaded them and may only be shared with their permission. For requests and information, contact the coordinator: <a href="mailto:d.gui@ied.it">d.gui@ied.it</a></p>
       </footer>
     </div>
     <script is:inline>
-      // menu su telefono: pulsante accessibile (Invio, spazio, Esc per chiudere)
       (() => {
+        // lingua dell'interfaccia: ITA/EN in fondo al menu (si ricorda la scelta)
+        const en = () => document.documentElement.dataset.lingua === 'en';
+        const tr = (it, inglese) => (en() ? inglese : it);
+        const etichette = () => document.querySelectorAll('[data-en-aria-label]').forEach((el) => {
+          if (!el.dataset.itAriaLabel) el.dataset.itAriaLabel = el.getAttribute('aria-label') ?? '';
+          el.setAttribute('aria-label', en() ? el.dataset.enAriaLabel : el.dataset.itAriaLabel);
+        });
+        const lingua = (l) => {
+          document.documentElement.lang = l;
+          if (l === 'en') document.documentElement.dataset.lingua = 'en'; else delete document.documentElement.dataset.lingua;
+          try { localStorage.setItem('sito-lingua', l); } catch (e) {}
+          document.querySelectorAll('.lingua-sito button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.lingua === l)));
+          etichette();
+        };
+        document.querySelectorAll('.lingua-sito button').forEach((x) => x.addEventListener('click', () => lingua(x.dataset.lingua)));
+        lingua(en() ? 'en' : 'it');
+
+        // menu su telefono: pulsante accessibile (Invio, spazio, Esc per chiudere)
         const b = document.querySelector('.menu-pulsante');
         const imposta = (aperto) => {
           document.body.classList.toggle('menu-aperto', aperto);
           b.setAttribute('aria-expanded', String(aperto));
-          b.setAttribute('aria-label', aperto ? 'Chiudi il menu' : 'Apri il menu');
+          b.dataset.itAriaLabel = aperto ? 'Chiudi il menu' : 'Apri il menu';
+          b.dataset.enAriaLabel = aperto ? 'Close the menu' : 'Open the menu';
+          b.setAttribute('aria-label', en() ? b.dataset.enAriaLabel : b.dataset.itAriaLabel);
         };
         b.addEventListener('click', () => imposta(!document.body.classList.contains('menu-aperto')));
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('menu-aperto')) { imposta(false); b.focus(); } });
@@ -112,6 +145,9 @@ const editorAttivo = import.meta.env.DEV || import.meta.env.PUBLIC_EDITOR_ONLINE
           p.type = 'button';
           p.className = 'ingrandisci';
           p.setAttribute('aria-label', img.alt ? `Ingrandisci: ${img.alt}` : 'Ingrandisci l\'immagine');
+          p.dataset.enAriaLabel = img.alt ? `Enlarge: ${img.alt}` : 'Enlarge the image';
+          p.dataset.itAriaLabel = p.getAttribute('aria-label');
+          if (en()) p.setAttribute('aria-label', p.dataset.enAriaLabel);
           p.innerHTML = icona;
           p.addEventListener('click', (e) => {
             e.preventDefault(); e.stopPropagation();

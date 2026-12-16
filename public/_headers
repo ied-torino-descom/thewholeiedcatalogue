@@ -1,0 +1,4 @@
+# Il sito per ora non deve comparire nei motori di ricerca.
+# Cloudflare aggiunge questa intestazione a tutti i file del sito.
+/*
+  X-Robots-Tag: noindex, nofollow

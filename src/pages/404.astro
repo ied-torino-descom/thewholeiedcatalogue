@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
 ---
 <Base titolo="Pagina non trovata" tipo="catalogo" id="home-page">
   <section class="blocco">
     <div class="blocco__interno testo">
-      <h1>Pagina non trovata</h1>
-      <p>Questa pagina non esiste o è stata spostata. <a href="/">Torna al catalogo</a>.</p>
+      <h1><T it="Pagina non trovata" en="Page not found" /></h1>
+      <p data-solo="it">Questa pagina non esiste o è stata spostata. <a href="/">Torna al catalogo</a>.</p>
+      <p data-solo="en" lang="en">This page does not exist or has been moved. <a href="/">Back to the catalogue</a>.</p>
     </div>
   </section>
 </Base>

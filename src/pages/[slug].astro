@@ -4,7 +4,7 @@ import PaginaCatalogo from '../components/PaginaCatalogo.astro';
 import { href } from '../lib/site';
 export async function getStaticPaths() {
   const cat = await getCollection('catalogo');
-  return cat.filter((c) => c.id !== 'home-page').map((e) => ({ params: { slug: e.id }, props: { e } }));
+  return cat.filter((c) => c.id !== 'home-page' && c.id !== 'home-page-en').map((e) => ({ params: { slug: e.id }, props: { e } }));
 }
 const { e } = Astro.props;
 // gli anni non sono più pagine: il vecchio indirizzo porta alla sezione nella pagina del corso

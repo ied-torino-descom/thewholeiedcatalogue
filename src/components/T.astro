@@ -1,0 +1,7 @@
+---
+// Testo dell'interfaccia in due lingue: si vede quello della lingua scelta con lo switch ITA/EN del menu.
+// (I contenuti di corsi e progetti non si traducono: solo home, footer ed elementi dell'interfaccia.)
+interface Props { it: string; en: string }
+const { it, en } = Astro.props;
+---
+<span data-solo="it">{it}</span><span data-solo="en" lang="en">{en}</span>

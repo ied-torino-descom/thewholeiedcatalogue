@@ -4,11 +4,14 @@
 // Corso: copertina, nome, testo introduttivo, anni accademici con i loro progetti (automatico).
 import Base from '../layouts/Base.astro';
 import Blocchi from './Blocchi.astro';
+import T from './T.astro';
 import { getCollection } from 'astro:content';
 import { albero, href } from '../lib/site';
 interface Props { e: any }
 const { e } = Astro.props;
 const home = e.id === 'home-page';
+// home in inglese: pagina "home-page-en" (nascosta nel menu), modificabile come le altre dall'area docenti
+const homeEn = home ? (await getCollection('catalogo')).find((x) => x.id === 'home-page-en') : undefined;
 const tipo = home ? 'home' : e.data.tipo_pagina;
 const { perId } = await albero();
 const cat = await getCollection('catalogo');
@@ -45,31 +48,36 @@ const sfondo = (c?: string) => (c ? `background-image:url("${href(c)}")` : '');
       <header class:list={['eroe-home', { 'eroe-home--sfondo': e.data.testata_sfondo, 'eroe-home--testo': e.data.testata_testo }]} style={coloriTestata(e.data)}>
         {e.data.copertina && <div class="eroe-home__img" style={sfondo(e.data.copertina)} aria-hidden="true"></div>}
         <div class="eroe-home__testo">
-          <p class="eroe__sopra">IED Torino · Design della Comunicazione</p>
+          <p class="eroe__sopra">IED · <T it="Design della Comunicazione" en="Communication Design" /></p>
           <h1>{titolo}</h1>
         </div>
       </header>
     ) : (
     <header class:list={['eroe', 'eroe--catalogo', { 'eroe--immagine': e.data.copertina }]} style={[coloriTestata(e.data), e.data.copertina && `background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),url("${href(e.data.copertina)}")`].filter(Boolean).join(';')}>
       <div class="eroe__testo">
-        {tipo === 'corso' && <p class="eroe__sopra">Corso</p>}
+        {tipo === 'corso' && <p class="eroe__sopra"><T it="Corso" en="Course" /></p>}
         <h1>{titolo}</h1>
         {e.data.sottotitolo && <p class="eroe__sotto">{e.data.sottotitolo}</p>}
       </div>
     </header>
     )}
 
-    <Blocchi blocchi={e.data.blocchi} />
+    {homeEn ? (
+      <>
+        <div data-solo="it"><Blocchi blocchi={e.data.blocchi} /></div>
+        <div data-solo="en" lang="en"><Blocchi blocchi={homeEn.data.blocchi} /></div>
+      </>
+    ) : <Blocchi blocchi={e.data.blocchi} />}
 
     {home && corsi.length > 0 && (
       <section class="indice indice--corsi" aria-labelledby="titolo-corsi">
-        <h2 id="titolo-corsi" class="indice__titolo">Corsi</h2>
+        <h2 id="titolo-corsi" class="indice__titolo"><T it="Corsi" en="Courses" /></h2>
         <ul class="carte carte--corsi">
           {corsi.map((c) => (
             <li><a href={href(`/${c.id}/`)}>
               <span class="carta__img" style={sfondo(c.copertina)}></span>
               <span class="carta__titolo">{c.titolo}</span>
-              <span class="carta__info">{c.anni === 1 ? '1 anno accademico' : `${c.anni} anni accademici`}</span>
+              <span class="carta__info">{c.anni === 1 ? <T it="1 anno accademico" en="1 academic year" /> : <T it={`${c.anni} anni accademici`} en={`${c.anni} academic years`} />}</span>
             </a></li>
           ))}
         </ul>
@@ -88,7 +96,7 @@ const sfondo = (c?: string) => (c ? `background-image:url("${href(c)}")` : '');
                   {a.abstract.map((p) => <p>{p}</p>)}
                   {a.docenti.length > 0 && (
                     <div class="anno__docenti">
-                      <h3 class="etichetta">Docenti</h3>
+                      <h3 class="etichetta"><T it="Docenti" en="Teachers" /></h3>
                       <ul>{a.docenti.map((d) => <li>{d}</li>)}</ul>
                     </div>
                   )}
@@ -104,7 +112,7 @@ const sfondo = (c?: string) => (c ? `background-image:url("${href(c)}")` : '');
                     </a></li>
                   ))}
                 </ul>
-              ) : <p class="indice__vuoto">I progetti di quest'anno arriveranno presto.</p>}
+              ) : <p class="indice__vuoto"><T it="I progetti di quest'anno arriveranno presto." en="This year's projects are coming soon." /></p>}
             </div>
           </section>
         ))}

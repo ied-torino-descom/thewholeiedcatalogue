@@ -1,4 +1,5 @@
 ---
+import T from './T.astro';
 import { marked } from 'marked';
 import { href } from '../lib/site';
 import { FONT } from '../lib/identita';
@@ -154,7 +155,7 @@ const valido = (c?: string) => !!c && /^#[0-9a-f]{3,8}$/i.test(c);
                           {e.descrizione && <span>{e.descrizione}</span>}
                           <span class="el-file__info">{[est, peso].filter(Boolean).join(' · ')}</span>
                         </span>
-                        <span class="el-file__scarica">Scarica <span aria-hidden="true">↓</span></span>
+                        <span class="el-file__scarica"><T it="Scarica" en="Download" /> <span aria-hidden="true">↓</span></span>
                       </a>
                     );
                   }

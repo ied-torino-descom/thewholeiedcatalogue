@@ -175,7 +175,7 @@ export function creaConfig(tipo: 'progetto' | 'fase' | 'catalogo', titoloProgett
           {home ? (
             <header className={`eroe-home${coloreValido(testata_sfondo) ? ' eroe-home--sfondo' : ''}${coloreValido(testata_testo) ? ' eroe-home--testo' : ''}`} style={coloriTestata(testata_sfondo, testata_testo)}>
               {copertina ? <div className="eroe-home__img" style={{ backgroundImage: `url("${copertina}")` }} /> : <div className="editor-vuoto">Copertina della home: sceglila nel pannello a destra</div>}
-              <div className="eroe-home__testo"><p className="eroe__sopra">IED Torino · Design della Comunicazione</p><h1>The Whole IED Catalogue</h1></div>
+              <div className="eroe-home__testo"><p className="eroe__sopra">IED · Design della Comunicazione</p><h1>The Whole IED Catalogue</h1></div>
             </header>
           ) : (
             <header className={`eroe eroe--catalogo${copertina ? ' eroe--immagine' : ''}`} style={{ ...coloriTestata(testata_sfondo, testata_testo), ...(copertina ? { backgroundImage: `linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55)),url("${copertina}")` } : {}) }}>
