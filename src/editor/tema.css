@@ -267,3 +267,9 @@
 .cms .editor-stato--modificato { color: #c25400; }
 .cms .editor-stato--salvato { color: #18794e; font-weight: 600; }
 .cms .bottone-salva { display: inline-flex; align-items: center; gap: 6px; }
+
+/* area docenti > accessi: chi ha già fatto il login */
+.cms .persona { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.cms .entrato { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #c8c8c8; box-sizing: border-box; display: inline-grid; place-items: center; font-size: 10px; line-height: 1; font-weight: 700; color: #fff; }
+.cms .entrato--si { background: #18794e; border-color: #18794e; }
+.cms .gruppo__entrati { margin-left: 8px; font-size: 12px; font-weight: 400; }

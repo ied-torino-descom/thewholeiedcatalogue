@@ -289,6 +289,12 @@ export class Catalogo extends DurableObject {
       if (azione === 'entra') {
         const ruolo = await this.ruoloDi(email);
         if (!ruolo) await this.accessi.richiedi({ email, nome: utente.nome });
+        else {
+          // ricorda l'ultimo accesso: nell'area docenti compare il pallino accanto a chi è già entrato
+          const ingressi = JSON.parse(this.kv('ingressi') ?? '{}');
+          ingressi[email] = Date.now();
+          this.kv('ingressi', JSON.stringify(ingressi));
+        }
         return json({ ruolo });
       }
       if (azione === 'file-in-attesa') return this.fileInAttesa(q.percorso ?? '');
@@ -316,7 +322,7 @@ export class Catalogo extends DurableObject {
       if (azione.startsWith('accessi')) {
         if (ruolo !== 'admin') return errore('Solo per admin', 403);
         switch (azione) {
-          case 'accessi': return json(await this.accessi.leggi());
+          case 'accessi': return json({ ...(await this.accessi.leggi()), ingressi: JSON.parse(this.kv('ingressi') ?? '{}') });
           case 'accessi-aggiungi': return json(await this.accessi.aggiungi(await corpo()));
           case 'accessi-modifica': await this.accessi.modifica(await corpo()); return json({ ok: true });
           case 'accessi-rimuovi': await this.accessi.rimuovi(await corpo()); return json({ ok: true });

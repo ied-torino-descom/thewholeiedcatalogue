@@ -365,6 +365,9 @@ export const EN: Record<string, string> = {
  "orizzontale": "landscape",
  "verticale": "portrait",
  "quadrato": "square",
+ "Ultimo accesso: {d}": "Last login: {d}",
+ "Non ha ancora fatto l'accesso": "Hasn't logged in yet",
+ "{n} già entrati": "{n} logged in",
  "Si può ingrandire sul sito": "Can be enlarged on the site",
  "Sì": "Yes",
  "No": "No"

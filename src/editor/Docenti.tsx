@@ -234,7 +234,7 @@ type Utente = { email: string; ruolo: 'studente' | 'editor' | 'admin'; anno?: st
 type Richiesta = { email: string; nome?: string; data?: string };
 
 function Accessi({ anni }: { anni: DoveAnno[] }) {
-  const [dati, setDati] = useState<{ utenti: Utente[]; richieste: Richiesta[] } | null>(null);
+  const [dati, setDati] = useState<{ utenti: Utente[]; richieste: Richiesta[]; ingressi?: Record<string, number> } | null>(null);
   const [testo, setTesto] = useState('');
   const [tipo, setTipo] = useState<'studente' | 'docente'>('studente');
   const [anno, setAnno] = useState(anni[0]?.id ?? '');
@@ -250,6 +250,13 @@ function Accessi({ anni }: { anni: DoveAnno[] }) {
   const gruppi = [...anni.map((a) => ({ id: a.id, titolo: a.titolo })), { id: '', titolo: t('Senza anno') }]
     .map((g) => ({ ...g, persone: studenti.filter((s) => (s.anno ?? '') === g.id || (g.id === '' && !anni.some((a) => a.id === s.anno))).sort((a, b) => a.email.localeCompare(b.email)) }))
     .filter((g) => g.persone.length);
+  // pallino verde con la spunta per chi ha già fatto il login (online; in locale non c'è il dato)
+  const Entrato = ({ email }: { email: string }) => {
+    const quando = dati.ingressi?.[email.toLowerCase()];
+    return quando
+      ? <span className="entrato entrato--si" title={t('Ultimo accesso: {d}', { d: ora(quando) })} aria-label={t('Ultimo accesso: {d}', { d: ora(quando) })}>✓</span>
+      : <span className="entrato" title={t('Non ha ancora fatto l\'accesso')} aria-label={t('Non ha ancora fatto l\'accesso')} />;
+  };
   const togli = async (u: Utente) => {
     if (!confirm(t('Togliere l\'accesso a {e}?', { e: u.email }))) return;
     try { await chiedi('accessi-rimuovi', { email: u.email }); carica(); } catch (e: any) { alert(e.message); }
@@ -306,7 +313,7 @@ function Accessi({ anni }: { anni: DoveAnno[] }) {
       <ul className="persone">
         {docenti.map((u) => (
           <li key={u.email}>
-            <span>{u.email}</span>
+            <span className="persona"><Entrato email={u.email} />{u.email}</span>
             <select value={u.ruolo} aria-label={t('Ruolo di {e}', { e: u.email })} onChange={async (e) => {
               try { await chiedi('accessi-modifica', { email: u.email, ruolo: e.target.value }); carica(); } catch (x: any) { alert(x.message); }
             }}><option value="editor">Editor</option><option value="admin">Admin</option></select>
@@ -319,11 +326,11 @@ function Accessi({ anni }: { anni: DoveAnno[] }) {
       {studenti.length === 0 && <p className="tenue">{t('Nessuno studente in elenco.')}</p>}
       {gruppi.map((g) => (
         <details key={g.id || 'senza'} className="gruppo">
-          <summary>{g.titolo} <span className="conteggio">{g.persone.length}</span></summary>
+          <summary>{g.titolo} <span className="conteggio">{g.persone.length}</span>{dati.ingressi && <span className="tenue gruppo__entrati">{t('{n} già entrati', { n: g.persone.filter((p) => dati.ingressi?.[p.email.toLowerCase()]).length })}</span>}</summary>
           <ul className="persone">
             {g.persone.map((u) => (
               <li key={u.email}>
-                <span>{u.email}</span>
+                <span className="persona"><Entrato email={u.email} />{u.email}</span>
                 <button type="button" className="bottoncino bottoncino--pericolo" aria-label={t('Togli {e}', { e: u.email })} title={t('Togli l\'accesso')} onClick={() => togli(u)}>🗑</button>
               </li>
             ))}
