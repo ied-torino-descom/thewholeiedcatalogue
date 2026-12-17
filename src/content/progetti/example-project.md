@@ -57,6 +57,18 @@ blocchi:
   colonne:
   - larghezza: 12
     elementi: []
+- tipo: riga
+  colonne:
+  - larghezza: 6
+    elementi:
+    - tipo: testo
+      corpo: Scrivi qui
+      stile: titolo
+      colore: "#c2a800"
+  - larghezza: 6
+    elementi:
+    - tipo: immagine
+      immagine: /media/example-project/caricate/interview-daniele.webp
 anteprima: /media/example-project/anteprima/imgi-961-deborah-lupton-machine-vision-3005x4250.webp
 copertina: /media/example-project/caricate/imgi-961-deborah-lupton-machine-vision-3005x4250.webp
 ---
