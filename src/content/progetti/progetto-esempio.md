@@ -3,7 +3,7 @@ titolo: Progetto Esempio
 titolo_esteso: Intelligenza artigianale
 sottotitolo: (progetto di esempio)
 corso: metodologia-della-progettazione
-anno: metodologia-della-progettazione-2025-26
+anno: metodologia-della-progettazione-2026-27
 autori:
 - Mario Rossi
 - Francesca Bianchi
